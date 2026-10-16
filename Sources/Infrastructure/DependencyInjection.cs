@@ -1,12 +1,14 @@
 using System.Text;
 using Application.UserModule.Abstractions;
 using Application.WorkItemModule.Abstractions;
+using Application.SessionModule.Abstractions;
 using Domain.Entities.UserModule;
 using Infrastructure.Interceptors;
 using Infrastructure.Persistence;
 using Infrastructure.UserModule.Persistence;
 using Infrastructure.UserModule.Security;
 using Infrastructure.WorkItemModule.Persistence;
+using Infrastructure.SessionModule.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -46,6 +48,12 @@ public static class DependencyInjection
     public static IServiceCollection AddWorkItemInfrastructure(this IServiceCollection services)
     {
         services.AddScoped<IWorkItemStore, WorkItemStore>();
+        return services;
+    }
+
+    public static IServiceCollection AddSessionInfrastructure(this IServiceCollection services)
+    {
+        services.AddScoped<ISessionStore, SessionStore>();
         return services;
     }
 }

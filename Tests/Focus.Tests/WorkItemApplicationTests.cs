@@ -192,11 +192,13 @@ public sealed class WorkItemApplicationTests
     [Fact]
     public async Task Delete_returns_store_result()
     {
-        store.Deleted = true;
-        Assert.True(await Service.DeleteAsync(Guid.CreateVersion7(), Guid.CreateVersion7(), default));
+        store.DeleteOutcome = DeleteWorkItemOutcome.Deleted;
+        Assert.Equal(DeleteWorkItemOutcome.Deleted,
+            await Service.DeleteAsync(Guid.CreateVersion7(), Guid.CreateVersion7(), default));
         Assert.True(store.DeleteCalled);
-        store.Deleted = false;
-        Assert.False(await Service.DeleteAsync(Guid.CreateVersion7(), Guid.CreateVersion7(), default));
+        store.DeleteOutcome = DeleteWorkItemOutcome.HasSessions;
+        Assert.Equal(DeleteWorkItemOutcome.HasSessions,
+            await Service.DeleteAsync(Guid.CreateVersion7(), Guid.CreateVersion7(), default));
     }
 
     private sealed class FixedClock : TimeProvider
@@ -272,11 +274,11 @@ public sealed class WorkItemApplicationTests
             return Task.FromResult(RemoveOutcome);
         }
         public bool DeleteCalled;
-        public bool Deleted = true;
-        public Task<bool> TryDeleteAsync(Guid ownerId, Guid id, CancellationToken ct)
+        public DeleteWorkItemOutcome DeleteOutcome = DeleteWorkItemOutcome.Deleted;
+        public Task<DeleteWorkItemOutcome> TryDeleteAsync(Guid ownerId, Guid id, CancellationToken ct)
         {
             DeleteCalled = true;
-            return Task.FromResult(Deleted);
+            return Task.FromResult(DeleteOutcome);
         }
     }
 }

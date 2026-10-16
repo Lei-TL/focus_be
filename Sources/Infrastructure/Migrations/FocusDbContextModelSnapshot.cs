@@ -22,6 +22,116 @@ namespace Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Domain.Entities.SessionModule.ActivityEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ClientEventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("client_event_id");
+
+                    b.Property<DateTimeOffset>("ClientTs")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("client_ts");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsSuspicious")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_suspicious");
+
+                    b.Property<DateTimeOffset>("ServerTs")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("server_ts");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("session_id");
+
+                    b.Property<int>("Source")
+                        .HasColumnType("integer")
+                        .HasColumnName("source");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SessionId", "ClientEventId")
+                        .IsUnique();
+
+                    b.HasIndex("SessionId", "ServerTs");
+
+                    b.ToTable("activity_events", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.SessionModule.Session", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("EndedAtServer")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at_server");
+
+                    b.Property<int>("GrossSeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("gross_seconds");
+
+                    b.Property<int>("PlannedSeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("planned_seconds");
+
+                    b.Property<DateTimeOffset>("StartedAtServer")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at_server");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("WorkItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_item_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasFilter("status = 0");
+
+                    b.HasIndex("WorkItemId");
+
+                    b.HasIndex("UserId", "StartedAtServer");
+
+                    b.ToTable("sessions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_sessions_durations", "planned_seconds > 0 AND gross_seconds >= 0");
+                        });
+                });
+
             modelBuilder.Entity("Domain.Entities.UserModule.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -222,6 +332,36 @@ namespace Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Domain.Entities.SessionModule.ActivityEvent", b =>
+                {
+                    b.HasOne("Domain.Entities.SessionModule.Session", "Session")
+                        .WithMany("Events")
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Session");
+                });
+
+            modelBuilder.Entity("Domain.Entities.SessionModule.Session", b =>
+                {
+                    b.HasOne("Domain.Entities.UserModule.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.WorkItemModule.WorkItem", "WorkItem")
+                        .WithMany()
+                        .HasForeignKey("WorkItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+
+                    b.Navigation("WorkItem");
+                });
+
             modelBuilder.Entity("Domain.Entities.UserModule.RefreshToken", b =>
                 {
                     b.HasOne("Domain.Entities.UserModule.User", "User")
@@ -261,6 +401,11 @@ namespace Infrastructure.Migrations
                     b.Navigation("DependsOn");
 
                     b.Navigation("WorkItem");
+                });
+
+            modelBuilder.Entity("Domain.Entities.SessionModule.Session", b =>
+                {
+                    b.Navigation("Events");
                 });
 
             modelBuilder.Entity("Domain.Entities.WorkItemModule.WorkItem", b =>

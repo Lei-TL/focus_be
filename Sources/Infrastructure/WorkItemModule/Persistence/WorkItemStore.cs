@@ -122,20 +122,21 @@ public sealed class WorkItemStore(FocusDbContext db) : IWorkItemStore
         return RemoveDependencyOutcome.Removed;
     }
 
-    public async Task<bool> TryDeleteAsync(Guid ownerId, Guid id, CancellationToken ct)
+    public async Task<DeleteWorkItemOutcome> TryDeleteAsync(Guid ownerId, Guid id, CancellationToken ct)
     {
-        // Cùng thứ tự khóa với add/remove link. Một transaction duy nhất nên
-        // lỗi giữa chừng rollback cả links lẫn item, không để link mồ côi
-        // (FK Restrict cũng chặn ghi link trỏ tới item đã mất).
+        // Cùng thứ tự khóa với add/remove link và start session. Check phiên
+        // trước khi xóa links để 409 giữ nguyên item/links.
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         var owner = await db.Users
             .FromSql($"SELECT * FROM users WHERE id = {ownerId} FOR UPDATE")
             .SingleOrDefaultAsync(ct);
-        if (owner is null) return false;
+        if (owner is null) return DeleteWorkItemOutcome.NotFound;
 
         var item = await db.WorkItems
             .SingleOrDefaultAsync(x => x.Id == id && x.UserId == ownerId, ct);
-        if (item is null) return false;
+        if (item is null) return DeleteWorkItemOutcome.NotFound;
+        if (await db.Sessions.AsNoTracking().AnyAsync(x => x.WorkItemId == id, ct))
+            return DeleteWorkItemOutcome.HasSessions;
 
         await db.WorkItemLinks
             .Where(x => x.WorkItemId == id || x.DependsOnWorkItemId == id)
@@ -143,6 +144,6 @@ public sealed class WorkItemStore(FocusDbContext db) : IWorkItemStore
         db.WorkItems.Remove(item);
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
-        return true;
+        return DeleteWorkItemOutcome.Deleted;
     }
 }

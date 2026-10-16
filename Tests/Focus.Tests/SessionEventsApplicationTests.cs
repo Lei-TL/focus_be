@@ -1,0 +1,78 @@
+using Application.SessionModule.Abstractions;
+using Application.SessionModule.Contracts;
+using Application.SessionModule.Services;
+using Domain.Entities.SessionModule;
+using Domain.Enums;
+using Xunit;
+namespace Focus.Tests;
+
+public sealed class SessionEventsApplicationTests
+{
+    private readonly FakeStore store = new();
+    private SessionApplicationService Service(TimeProvider clock) => new(store, clock);
+
+    [Fact]
+    public async Task RecordEvents_maps_counts_and_outcomes()
+    {
+        var events = new List<SessionEventData> {
+            new(EventType.Heartbeat, EventSource.Device, DateTimeOffset.UtcNow, Guid.CreateVersion7())
+        };
+        store.Recorded = (RecordEventsOutcome.Recorded, 1);
+        var (outcome, counts) = await Service(TimeProvider.System).RecordEventsAsync(
+            Guid.CreateVersion7(), Guid.CreateVersion7(), events, default);
+        Assert.Equal(RecordEventsOutcome.Recorded, outcome);
+        Assert.Equal(new RecordedEvents(1, 1, 0), counts);
+        Assert.Equal(events, store.RecordedBatch.Select(x => x.Event).ToList());
+
+        store.Recorded = (RecordEventsOutcome.SessionClosed, 0);
+        var closed = await Service(TimeProvider.System).RecordEventsAsync(
+            Guid.CreateVersion7(), Guid.CreateVersion7(), events, default);
+        Assert.Equal(RecordEventsOutcome.SessionClosed, closed.Outcome);
+        Assert.Null(closed.Counts);
+    }
+
+    [Theory]
+    [InlineData(-300, false)]
+    [InlineData(300, false)]
+    [InlineData(-301, true)]
+    [InlineData(301, true)]
+    public async Task RecordEvents_flags_suspicious_beyond_300_seconds(int offsetSeconds, bool expected)
+    {
+        var clock = new FixedClock();
+        var events = new List<SessionEventData> {
+            new(EventType.Heartbeat, EventSource.Device,
+                FixedClock.Now.AddSeconds(offsetSeconds), Guid.CreateVersion7())
+        };
+        store.Recorded = (RecordEventsOutcome.Recorded, 1);
+        await Service(clock).RecordEventsAsync(
+            Guid.CreateVersion7(), Guid.CreateVersion7(), events, default);
+        Assert.Equal(expected, Assert.Single(store.RecordedBatch).IsSuspicious);
+    }
+
+    private sealed class FixedClock : TimeProvider
+    {
+        public static readonly DateTimeOffset Now = DateTimeOffset.Parse("2026-09-22T00:00:00Z");
+        public override DateTimeOffset GetUtcNow() => Now;
+    }
+
+    private sealed class FakeStore : ISessionStore
+    {
+        public Task<int?> GetDefaultSessionMinutesAsync(Guid ownerId, CancellationToken ct) =>
+            Task.FromResult<int?>(50);
+        public Task<(StartSessionOutcome Outcome, Session? Session, Guid ActiveSessionId)> TryStartAsync(
+            Guid ownerId, Guid workItemId, int plannedSeconds, DateTimeOffset startedAt, CancellationToken ct) =>
+            throw new NotSupportedException();
+        public List<(SessionEventData Event, DateTimeOffset ServerTs, bool IsSuspicious)> RecordedBatch = [];
+        public (RecordEventsOutcome Outcome, int Inserted) Recorded = (RecordEventsOutcome.Recorded, 0);
+        public Task<(RecordEventsOutcome Outcome, int InsertedCount)> TryRecordEventsAsync(Guid ownerId,
+            Guid sessionId, IReadOnlyList<(SessionEventData Event, DateTimeOffset ServerTs, bool IsSuspicious)> batch,
+            CancellationToken ct)
+        {
+            RecordedBatch = batch.ToList();
+            return Task.FromResult(Recorded);
+        }
+        public Task<(EndSessionOutcome Outcome, Session? Session)> TryEndSessionAsync(Guid ownerId,
+            Guid sessionId, SessionStatus status, TimeProvider clock, CancellationToken ct) =>
+            throw new NotSupportedException();
+    }
+}

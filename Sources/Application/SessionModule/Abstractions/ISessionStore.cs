@@ -1,0 +1,21 @@
+using Application.SessionModule.Contracts;
+using Domain.Entities.SessionModule;
+using Domain.Enums;
+namespace Application.SessionModule.Abstractions;
+
+public interface ISessionStore
+{
+    Task<int?> GetDefaultSessionMinutesAsync(Guid ownerId, CancellationToken ct);
+    Task<(StartSessionOutcome Outcome, Session? Session, Guid ActiveSessionId)> TryStartAsync(
+        Guid ownerId, Guid workItemId, int plannedSeconds, DateTimeOffset startedAt, CancellationToken ct);
+    // Chốt một lần: khóa row session, đóng rồi thì trả bản đã lưu (không đổi reason/timestamp).
+    // F02: giờ chốt đọc sau khi có khóa và xác nhận Active, để timestamp kết quả
+    // luôn phù hợp thứ tự mutation (không có event được nhận nào mới hơn EndedAtServer).
+    Task<(EndSessionOutcome Outcome, Session? Session)> TryEndSessionAsync(Guid ownerId,
+        Guid sessionId, SessionStatus status, TimeProvider clock, CancellationToken ct);
+    // Ghi cả lô nguyên tử: khóa row session, từ chối khi đã đóng, ON CONFLICT
+    // bỏ qua trùng (giữ payload/server time lần đầu). ServerTs/suspicious tính sẵn.
+    Task<(RecordEventsOutcome Outcome, int InsertedCount)> TryRecordEventsAsync(Guid ownerId,
+        Guid sessionId, IReadOnlyList<(SessionEventData Event, DateTimeOffset ServerTs, bool IsSuspicious)> batch,
+        CancellationToken ct);
+}
