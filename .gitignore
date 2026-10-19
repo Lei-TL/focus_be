@@ -32,6 +32,8 @@ artifacts/
 appsettings.Local.json
 appsettings.*.Local.json
 appsettings.Development.json
+# Chỉ commit cấu hình dev của WebApis (không chứa secret); service khác vẫn bỏ qua.
+!Sources/WebApis/appsettings.Development.json
 secrets.json
 *.secrets.json
 .env

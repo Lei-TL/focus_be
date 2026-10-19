@@ -15,5 +15,25 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+  api:
+    profiles: ["api"]
+    build:
+      context: Sources
+      dockerfile: WebApis/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__FocusDb: "Host=postgres;Port=5432;Database=focus;Username=focus;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+      Jwt__Key: ${JWT__KEY:?Set JWT__KEY in .env}
+      Jwt__Issuer: ${JWT__ISSUER:-Focus}
+      Jwt__Audience: ${JWT__AUDIENCE:-Focus.App}
+      Jwt__AccessMinutes: ${JWT__ACCESSMINUTES:-30}
+      Jwt__RefreshDays: ${JWT__REFRESHDAYS:-30}
+    ports:
+      # Bind rõ ràng: 0.0.0.0 để thiết bị thật trong cùng LAN gọi được; đổi
+      # API_BIND=127.0.0.1 nếu chỉ dùng simulator/emulator trên máy dev.
+      - "${API_BIND:-0.0.0.0}:${API_PORT:-8080}:8080"
 volumes:
   focus_pgdata:

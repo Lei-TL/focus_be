@@ -2,7 +2,6 @@
 **/obj
 **/.vs
 **/appsettings.*.Local.json
-**/appsettings.Development.json
 **/secrets.json
 **/*.secrets.json
 **/.env

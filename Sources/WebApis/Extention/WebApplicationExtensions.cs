@@ -15,6 +15,10 @@ public static class WebApplicationExtensions
     public static WebApplication MapProjectEndpoints(this WebApplication app)
     {
         app.UseRouting();
+        // CORS ngay sau routing và trước auth/rate limiter: preflight OPTIONS được
+        // middleware CORS xử lý và short-circuit nên không bị 401/429.
+        if (CorsConfiguration.ReadAllowedOrigins(app.Configuration).Length > 0)
+            app.UseCors();
         app.UseAuthentication();
         app.UseAuthorization();
         app.UseRateLimiter();

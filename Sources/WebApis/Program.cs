@@ -17,6 +17,7 @@ public partial class Program
         var builder = WebApplication.CreateBuilder(args);
         builder.Services.AddProjectDependencies(builder.Configuration);
         builder.Services.AddProjectServices();
+        builder.Services.AddProjectCors(builder.Configuration);
         builder.Services.AddProjectOpenApi();
         var app = builder.Build();
         app.MapProjectEndpoints();
@@ -32,6 +33,7 @@ public partial class Program
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         builder.Services.AddProjectDependencies(builder.Configuration);
         builder.Services.AddProjectServices();
+        builder.Services.AddProjectCors(builder.Configuration);
         builder.Services.AddProjectOpenApi();
         await using var app = builder.Build();
         app.MapProjectEndpoints();

@@ -5,6 +5,7 @@ using Infrastructure.Persistence;
 using Infrastructure.UserModule.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -44,6 +45,20 @@ public static class ServiceExtensions
         });
         services.AddFastEndpoints(options => options.Assemblies = [typeof(Program).Assembly]);
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
+        return services;
+    }
+
+    // CORS chỉ cần cho Expo web (app native không bị chặn). Không cấu hình origin
+    // thì không đăng ký CORS để mặc định Production không mở cross-origin.
+    public static IServiceCollection AddProjectCors(this IServiceCollection services, IConfiguration configuration)
+    {
+        var origins = CorsConfiguration.ReadAllowedOrigins(configuration);
+        if (origins.Length == 0)
+            return services;
+        services.AddCors(options => options.AddDefaultPolicy(policy => policy
+            .WithOrigins(origins)
+            .WithHeaders("Authorization", "Content-Type")
+            .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE")));
         return services;
     }
 
