@@ -7,9 +7,11 @@ using Application.SessionModule.Services;
 using Domain.Entities.SessionModule;
 using Domain.Enums;
 using Infrastructure.Persistence;
+using Infrastructure.SessionModule.BackgroundServices;
 using Infrastructure.SessionModule.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Xunit;
 namespace Focus.Tests;
 
@@ -21,6 +23,13 @@ public sealed class SessionTimeoutIntegrationTests(PostgresFixture fixture) : IC
     // D4: mốc chính sách = StartedAtServer + PlannedSeconds + 7200 giây.
     private static readonly DateTimeOffset Baseline = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset PolicyEnd = Baseline.AddSeconds(PlannedSeconds + 7200);
+
+    [Fact]
+    public void Fixture_does_not_host_session_timeout_worker()
+    {
+        var hosted = fixture.Factory.Services.GetServices<IHostedService>();
+        Assert.DoesNotContain(hosted, service => service is SessionTimeoutWorker);
+    }
 
     [Fact]
     public async Task Scan_closes_only_sessions_past_policy_instant_with_policy_timestamp()
