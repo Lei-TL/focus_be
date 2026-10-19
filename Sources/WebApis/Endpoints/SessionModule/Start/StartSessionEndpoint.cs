@@ -2,12 +2,25 @@ using Application.Authentication;
 using Application.SessionModule.Contracts;
 using Application.SessionModule.Services;
 using FastEndpoints;
+using Microsoft.AspNetCore.Mvc;
 namespace WebApis.Endpoints.SessionModule.Start;
 
 public sealed class StartSessionEndpoint(SessionApplicationService service, ICurrentUser current)
     : Endpoint<StartSessionRequest, IResult>
 {
-    public override void Configure() => Post("/sessions/start");
+    public override void Configure()
+    {
+        Post("/sessions/start");
+        Summary(s => { s.Summary = "Start a focus session"; });
+        Description(b =>
+        {
+            b.Produces<SessionDetail>(201);
+            b.Produces<HttpValidationProblemDetails>(400);
+            b.Produces(401);
+            b.Produces(404);
+            b.Produces(409);
+        });
+    }
 
     public override async Task<IResult> ExecuteAsync(StartSessionRequest request, CancellationToken ct)
     {

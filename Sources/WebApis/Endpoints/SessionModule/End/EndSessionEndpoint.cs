@@ -2,12 +2,24 @@ using Application.Authentication;
 using Application.SessionModule.Contracts;
 using Application.SessionModule.Services;
 using FastEndpoints;
+using Microsoft.AspNetCore.Mvc;
 namespace WebApis.Endpoints.SessionModule.End;
 
 public sealed class EndSessionEndpoint(SessionApplicationService service, ICurrentUser current)
     : Endpoint<EndSessionRequest, IResult>
 {
-    public override void Configure() => Post("/sessions/{id}/end");
+    public override void Configure()
+    {
+        Post("/sessions/{id}/end");
+        Summary(s => { s.Summary = "End a focus session"; });
+        Description(b =>
+        {
+            b.Produces<EndedSessionDetail>(200);
+            b.Produces<HttpValidationProblemDetails>(400);
+            b.Produces(401);
+            b.Produces(404);
+        });
+    }
 
     public override async Task<IResult> ExecuteAsync(EndSessionRequest request, CancellationToken ct)
     {

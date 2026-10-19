@@ -9,6 +9,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
+using FastEndpoints.Swagger;
+using WebApis.OpenApi;
+
 namespace WebApis.Extention;
 
 public static class ServiceExtensions
@@ -41,6 +44,24 @@ public static class ServiceExtensions
         });
         services.AddFastEndpoints(options => options.Assemblies = [typeof(Program).Assembly]);
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
+        return services;
+    }
+
+    public static IServiceCollection AddProjectOpenApi(this IServiceCollection services)
+    {
+        services.SwaggerDocument(options =>
+        {
+            options.ShortSchemaNames = true;
+            options.EnableJWTBearerAuth = true;
+            options.DocumentSettings = settings =>
+            {
+                settings.Title = ApiInfo.Title;
+                settings.Version = ApiInfo.Version;
+                settings.Description = "Focus API — OpenAPI contracts for FE codegen.";
+                settings.DocumentProcessors.Add(new HealthEndpointDocumentProcessor());
+                settings.OperationProcessors.Add(new RequireBearerAuthProcessor());
+            };
+        });
         return services;
     }
 }

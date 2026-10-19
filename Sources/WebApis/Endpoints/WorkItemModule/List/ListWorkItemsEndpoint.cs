@@ -2,12 +2,23 @@ using Application.Authentication;
 using Application.WorkItemModule.Contracts;
 using Application.WorkItemModule.Services;
 using FastEndpoints;
+using Microsoft.AspNetCore.Mvc;
 namespace WebApis.Endpoints.WorkItemModule.List;
 
 public sealed class ListWorkItemsEndpoint(WorkItemApplicationService service, ICurrentUser current)
     : Endpoint<ListWorkItemsRequest, IResult>
 {
-    public override void Configure() => Get("/work-items");
+    public override void Configure()
+    {
+        Get("/work-items");
+        Summary(s => { s.Summary = "List work items with paging and filters"; });
+        Description(b =>
+        {
+            b.Produces<PagedResult<WorkItemDetail>>(200);
+            b.Produces<HttpValidationProblemDetails>(400);
+            b.Produces(401);
+        });
+    }
 
     public override async Task<IResult> ExecuteAsync(ListWorkItemsRequest request, CancellationToken ct)
     {

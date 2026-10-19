@@ -7,7 +7,18 @@ namespace WebApis.Endpoints.WorkItemModule.Delete;
 public sealed class DeleteWorkItemEndpoint(WorkItemApplicationService service, ICurrentUser current)
     : Endpoint<DeleteWorkItemRequest, IResult>
 {
-    public override void Configure() => Delete("/work-items/{id}");
+    public override void Configure()
+    {
+        Delete("/work-items/{id}");
+        Summary(s => { s.Summary = "Delete a work item"; });
+        Description(b =>
+        {
+            b.Produces(204);
+            b.Produces(401);
+            b.Produces(404);
+            b.Produces(409);
+        });
+    }
 
     public override async Task<IResult> ExecuteAsync(DeleteWorkItemRequest request, CancellationToken ct)
     {

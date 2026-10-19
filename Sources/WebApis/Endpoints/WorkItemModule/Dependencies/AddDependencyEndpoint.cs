@@ -2,12 +2,25 @@ using Application.Authentication;
 using Application.WorkItemModule.Contracts;
 using Application.WorkItemModule.Services;
 using FastEndpoints;
+using Microsoft.AspNetCore.Mvc;
 namespace WebApis.Endpoints.WorkItemModule.Dependencies;
 
 public sealed class AddDependencyEndpoint(WorkItemApplicationService service, ICurrentUser current)
     : Endpoint<AddDependencyRequest, IResult>
 {
-    public override void Configure() => Post("/work-items/{id}/dependencies");
+    public override void Configure()
+    {
+        Post("/work-items/{id}/dependencies");
+        Summary(s => { s.Summary = "Add a dependency between work items"; });
+        Description(b =>
+        {
+            b.Produces<DependencyDetail>(201);
+            b.Produces<HttpValidationProblemDetails>(400);
+            b.Produces(401);
+            b.Produces(404);
+            b.Produces(409);
+        });
+    }
 
     public override async Task<IResult> ExecuteAsync(AddDependencyRequest request, CancellationToken ct)
     {
