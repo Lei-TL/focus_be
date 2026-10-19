@@ -23,6 +23,18 @@ public sealed class SessionApplicationService(ISessionStore store, TimeProvider 
             snapshot.Status.ToString(), snapshot.ServerStartTime, snapshot.PlannedSeconds, clock.GetUtcNow());
     }
 
+    // Q2/Q3/Q4: chỉ đọc persisted, không auto-end/ghi. Active giữ serverEndTime/grossSeconds
+    // null để phân biệt "chưa chốt" với phiên đóng bằng 0 giây; phiên đóng trả giá trị persisted.
+    public async Task<SessionRead?> GetSessionAsync(Guid ownerId, Guid sessionId, CancellationToken ct)
+    {
+        var snapshot = await store.GetSessionAsync(ownerId, sessionId, ct);
+        if (snapshot is null) return null;
+        var active = snapshot.Status == Domain.Enums.SessionStatus.Active;
+        return new SessionRead(snapshot.SessionId, snapshot.WorkItemId, snapshot.Status.ToString(),
+            snapshot.ServerStartTime, active ? null : snapshot.ServerEndTime,
+            snapshot.PlannedSeconds, active ? null : snapshot.GrossSeconds);
+    }
+
     public async Task<(RecordEventsOutcome Outcome, RecordedEvents? Counts)> RecordEventsAsync(
         Guid ownerId, Guid sessionId, IReadOnlyList<SessionEventData> events, CancellationToken ct)
     {

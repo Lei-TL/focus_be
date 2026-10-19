@@ -24,6 +24,17 @@ public sealed class SessionStore(FocusDbContext db) : ISessionStore
                 x.PlannedSeconds, x.Status))
             .SingleOrDefaultAsync(ct);
 
+    // Q2/Q3/Q4: doc mot phien thuoc owner, AsNoTracking + projection mot snapshot.
+    // Owner scope ngay trong query nen missing/foreign/Guid.Empty deu null -> 404.
+    // Khong FOR UPDATE, khong navigation User/Events, khong ghi, khong chay timeout.
+    public async Task<SessionReadSnapshot?> GetSessionAsync(Guid ownerId, Guid sessionId,
+        CancellationToken ct) =>
+        await db.Sessions.AsNoTracking()
+            .Where(x => x.Id == sessionId && x.UserId == ownerId)
+            .Select(x => new SessionReadSnapshot(x.Id, x.WorkItemId, x.Status, x.StartedAtServer,
+                x.EndedAtServer, x.PlannedSeconds, x.GrossSeconds))
+            .SingleOrDefaultAsync(ct);
+
     public async Task<(StartSessionOutcome Outcome, Session? Session, Guid ActiveSessionId)> TryStartAsync(
         Guid ownerId, Guid workItemId, int plannedSeconds, DateTimeOffset startedAt, CancellationToken ct)
     {

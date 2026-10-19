@@ -10,6 +10,11 @@ public interface ISessionStore
     // Chỉ đọc persisted (projection, AsNoTracking), KHÔNG auto-end/quét timeout/ghi.
     // Null khi owner không có phiên Active.
     Task<ActiveSessionSnapshot?> GetActiveSessionAsync(Guid ownerId, CancellationToken ct);
+    // Q2/Q3/Q4: đọc một phiên bất kỳ (Active/Completed/Cancelled) thuộc owner, projection
+    // AsNoTracking một snapshot. Scope owner ngay trong query: missing/foreign/Guid.Empty
+    // đều null -> 404, không tiết lộ sessionId người khác. Không FOR UPDATE, không tải
+    // Events/User, không ghi và không auto-end/chạy timeout trong GET.
+    Task<SessionReadSnapshot?> GetSessionAsync(Guid ownerId, Guid sessionId, CancellationToken ct);
     Task<(StartSessionOutcome Outcome, Session? Session, Guid ActiveSessionId)> TryStartAsync(
         Guid ownerId, Guid workItemId, int plannedSeconds, DateTimeOffset startedAt, CancellationToken ct);
     // Chốt một lần: khóa row session, đóng rồi thì trả bản đã lưu (không đổi reason/timestamp).

@@ -69,6 +69,56 @@ public sealed class SessionApplicationTests
         Assert.Null(await Service(TimeProvider.System).GetCurrentAsync(Guid.CreateVersion7(), default));
     }
 
+    [Fact]
+    public async Task Detail_maps_active_with_null_end_and_gross()
+    {
+        var sessionId = Guid.CreateVersion7();
+        var workItemId = Guid.CreateVersion7();
+        var started = new DateTimeOffset(2026, 9, 22, 8, 0, 0, TimeSpan.Zero);
+        // DB GrossSeconds non-null default 0 cho Active; DTO phải là null.
+        store.Read = new SessionReadSnapshot(sessionId, workItemId, SessionStatus.Active,
+            started, null, 3000, 0);
+
+        var read = await Service(new FixedClock(started.AddMinutes(10)))
+            .GetSessionAsync(Guid.CreateVersion7(), sessionId, default);
+
+        Assert.NotNull(read);
+        Assert.Equal(sessionId, read.SessionId);
+        Assert.Equal(workItemId, read.WorkItemId);
+        Assert.Equal("Active", read.Status);
+        Assert.Equal(started, read.ServerStartTime);
+        Assert.Null(read.ServerEndTime);
+        Assert.Null(read.GrossSeconds);
+        Assert.Equal(3000, read.PlannedSeconds);
+    }
+
+    [Fact]
+    public async Task Detail_maps_closed_keeping_persisted_end_and_zero_gross()
+    {
+        var sessionId = Guid.CreateVersion7();
+        var started = new DateTimeOffset(2026, 9, 22, 8, 0, 0, TimeSpan.Zero);
+        var ended = started.AddSeconds(20);
+        store.Read = new SessionReadSnapshot(sessionId, Guid.CreateVersion7(), SessionStatus.Cancelled,
+            started, ended, 1800, 0);
+
+        var read = await Service(TimeProvider.System)
+            .GetSessionAsync(Guid.CreateVersion7(), sessionId, default);
+
+        Assert.NotNull(read);
+        Assert.Equal("Cancelled", read.Status);
+        Assert.Equal(ended, read.ServerEndTime);
+        Assert.Equal(0, read.GrossSeconds);
+        Assert.Equal(1800, read.PlannedSeconds);
+    }
+
+    [Fact]
+    public async Task Detail_returns_null_when_store_has_no_owned_session()
+    {
+        store.Read = null;
+        Assert.Null(await Service(TimeProvider.System)
+            .GetSessionAsync(Guid.CreateVersion7(), Guid.CreateVersion7(), default));
+    }
+
     [Theory]
     [InlineData(100.0, 100)]
     [InlineData(61.9, 61)]
@@ -141,6 +191,9 @@ public sealed class SessionApplicationTests
         public ActiveSessionSnapshot? Active;
         public Task<ActiveSessionSnapshot?> GetActiveSessionAsync(Guid ownerId, CancellationToken ct) =>
             Task.FromResult(Active);
+        public SessionReadSnapshot? Read;
+        public Task<SessionReadSnapshot?> GetSessionAsync(Guid ownerId, Guid sessionId, CancellationToken ct) =>
+            Task.FromResult(Read);
         public (StartSessionOutcome Outcome, Session? Session, Guid ActiveId) Outcome =
             (StartSessionOutcome.Started, new Session(), Guid.Empty);
         public Task<int?> GetDefaultSessionMinutesAsync(Guid ownerId, CancellationToken ct) =>
