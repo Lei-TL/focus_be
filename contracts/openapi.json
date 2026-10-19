@@ -92,6 +92,48 @@
         ],
         "type": "object"
       },
+      "CurrentSession": {
+        "additionalProperties": false,
+        "properties": {
+          "plannedSeconds": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "serverNow": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "serverStartTime": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sessionId": {
+            "format": "guid",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "Active",
+              "Completed",
+              "Cancelled"
+            ],
+            "type": "string"
+          },
+          "workItemId": {
+            "format": "guid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "workItemId",
+          "status",
+          "serverStartTime",
+          "plannedSeconds",
+          "serverNow"
+        ],
+        "type": "object"
+      },
       "DeleteWorkItemRequest": {
         "additionalProperties": false,
         "type": "object"
@@ -1041,6 +1083,38 @@
           }
         },
         "summary": "Service health check"
+      }
+    },
+    "/sessions/current": {
+      "get": {
+        "operationId": "WebApisEndpointsSessionModuleCurrentCurrentSessionEndpoint",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentSession"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Get the owner\u0027s active focus session",
+        "tags": [
+          "Sessions"
+        ]
       }
     },
     "/sessions/start": {

@@ -15,6 +15,15 @@ public sealed class SessionStore(FocusDbContext db) : ISessionStore
         await db.Users.AsNoTracking().Where(x => x.Id == ownerId)
             .Select(x => (int?)x.DefaultSessionMinutes).SingleOrDefaultAsync(ct);
 
+    // Q1/Q3: chi doc, scope owner + Active, AsNoTracking + projection, truyen ct.
+    // Khong navigation User/Events, khong transaction ghi/FOR UPDATE.
+    public async Task<ActiveSessionSnapshot?> GetActiveSessionAsync(Guid ownerId, CancellationToken ct) =>
+        await db.Sessions.AsNoTracking()
+            .Where(x => x.UserId == ownerId && x.Status == SessionStatus.Active)
+            .Select(x => new ActiveSessionSnapshot(x.Id, x.WorkItemId, x.StartedAtServer,
+                x.PlannedSeconds, x.Status))
+            .SingleOrDefaultAsync(ct);
+
     public async Task<(StartSessionOutcome Outcome, Session? Session, Guid ActiveSessionId)> TryStartAsync(
         Guid ownerId, Guid workItemId, int plannedSeconds, DateTimeOffset startedAt, CancellationToken ct)
     {

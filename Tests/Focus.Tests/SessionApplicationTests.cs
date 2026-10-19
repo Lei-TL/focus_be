@@ -42,6 +42,33 @@ public sealed class SessionApplicationTests
         Assert.Equal(existing, second.ActiveSessionId);
     }
 
+    [Fact]
+    public async Task Current_maps_snapshot_and_stamps_server_now_after_query()
+    {
+        var sessionId = Guid.CreateVersion7();
+        var workItemId = Guid.CreateVersion7();
+        var started = new DateTimeOffset(2026, 9, 22, 8, 0, 0, TimeSpan.Zero);
+        var now = started.AddMinutes(10);
+        store.Active = new ActiveSessionSnapshot(sessionId, workItemId, started, 3000, SessionStatus.Active);
+
+        var current = await Service(new FixedClock(now)).GetCurrentAsync(Guid.CreateVersion7(), default);
+
+        Assert.NotNull(current);
+        Assert.Equal(sessionId, current.SessionId);
+        Assert.Equal(workItemId, current.WorkItemId);
+        Assert.Equal("Active", current.Status);
+        Assert.Equal(started, current.ServerStartTime);
+        Assert.Equal(3000, current.PlannedSeconds);
+        Assert.Equal(now, current.ServerNow);
+    }
+
+    [Fact]
+    public async Task Current_returns_null_when_no_active_session()
+    {
+        store.Active = null;
+        Assert.Null(await Service(TimeProvider.System).GetCurrentAsync(Guid.CreateVersion7(), default));
+    }
+
     [Theory]
     [InlineData(100.0, 100)]
     [InlineData(61.9, 61)]
@@ -102,10 +129,18 @@ public sealed class SessionApplicationTests
         Assert.Null(missing.Detail);
     }
 
+    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+
     private sealed class FakeStore : ISessionStore
     {
         public int? DefaultMinutes = 50;
         public int StartedPlanned;
+        public ActiveSessionSnapshot? Active;
+        public Task<ActiveSessionSnapshot?> GetActiveSessionAsync(Guid ownerId, CancellationToken ct) =>
+            Task.FromResult(Active);
         public (StartSessionOutcome Outcome, Session? Session, Guid ActiveId) Outcome =
             (StartSessionOutcome.Started, new Session(), Guid.Empty);
         public Task<int?> GetDefaultSessionMinutesAsync(Guid ownerId, CancellationToken ct) =>

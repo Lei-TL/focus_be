@@ -31,6 +31,7 @@ public static class OpenApiContract
             [("WorkItemDetailWithLinks", "complexity")] = typeof(Complexity),
             [("WorkItemDetailWithLinks", "status")] = typeof(WorkItemStatus),
             [("SessionDetail", "status")] = typeof(SessionStatus),
+            [("CurrentSession", "status")] = typeof(SessionStatus),
             [("EndedSessionDetail", "status")] = typeof(SessionStatus),
             [("UserProfile", "role")] = typeof(UserRole),
         };
@@ -74,6 +75,7 @@ public static class OpenApiContract
         typeof(PagedResult<WorkItemDetail>),
         typeof(DependencyDetail),
         typeof(SessionDetail),
+        typeof(CurrentSession),
         typeof(EndedSessionDetail),
         typeof(RecordedEvents),
     ];

@@ -6,6 +6,10 @@ namespace Application.SessionModule.Abstractions;
 public interface ISessionStore
 {
     Task<int?> GetDefaultSessionMinutesAsync(Guid ownerId, CancellationToken ct);
+    // Q1/Q3: đọc phiên Active của owner, kể cả đã quá hạn nhưng worker chưa xử lý.
+    // Chỉ đọc persisted (projection, AsNoTracking), KHÔNG auto-end/quét timeout/ghi.
+    // Null khi owner không có phiên Active.
+    Task<ActiveSessionSnapshot?> GetActiveSessionAsync(Guid ownerId, CancellationToken ct);
     Task<(StartSessionOutcome Outcome, Session? Session, Guid ActiveSessionId)> TryStartAsync(
         Guid ownerId, Guid workItemId, int plannedSeconds, DateTimeOffset startedAt, CancellationToken ct);
     // Chốt một lần: khóa row session, đóng rồi thì trả bản đã lưu (không đổi reason/timestamp).

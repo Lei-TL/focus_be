@@ -14,6 +14,15 @@ public sealed class SessionApplicationService(ISessionStore store, TimeProvider 
         return (outcome, session is null ? null : SessionDetail.From(session), activeId);
     }
 
+    // Q1/Q3: chỉ đọc trạng thái persisted, không auto-end/ghi. serverNow lấy từ clock
+    // SAU truy vấn để phục vụ timer gần đúng.
+    public async Task<CurrentSession?> GetCurrentAsync(Guid ownerId, CancellationToken ct)
+    {
+        var snapshot = await store.GetActiveSessionAsync(ownerId, ct);
+        return snapshot is null ? null : new CurrentSession(snapshot.SessionId, snapshot.WorkItemId,
+            snapshot.Status.ToString(), snapshot.ServerStartTime, snapshot.PlannedSeconds, clock.GetUtcNow());
+    }
+
     public async Task<(RecordEventsOutcome Outcome, RecordedEvents? Counts)> RecordEventsAsync(
         Guid ownerId, Guid sessionId, IReadOnlyList<SessionEventData> events, CancellationToken ct)
     {
