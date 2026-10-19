@@ -46,6 +46,8 @@ public sealed class BootstrapTests
     {
         entries["ConnectionStrings:FocusDb"] =
             "Host=127.0.0.1;Port=1;Database=focus_test;Username=focus;Password=test-only;Timeout=2";
+        // Không khởi động worker timeout trong host test (không chạm DB ngoài phạm vi).
+        entries["SessionTimeout:Enabled"] = "false";
         entries["urls"] = "http://127.0.0.1:0";
         var builder = WebApplication.CreateBuilder();
         // Cô lập config test: loại mọi nguồn kế thừa (appsettings, user secrets,

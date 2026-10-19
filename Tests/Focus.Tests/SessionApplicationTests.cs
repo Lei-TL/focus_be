@@ -129,5 +129,7 @@ public sealed class SessionApplicationTests
         public Task<(EndSessionOutcome Outcome, Session? Session)> TryEndSessionAsync(Guid ownerId,
             Guid sessionId, SessionStatus status, TimeProvider clock, CancellationToken ct) =>
             Task.FromResult(Ended);
+        public Task<int> CloseExpiredActiveSessionsAsync(DateTimeOffset now, int batchSize, CancellationToken ct) =>
+            throw new NotSupportedException();
     }
 }

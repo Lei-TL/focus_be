@@ -81,7 +81,9 @@ public sealed class PostgresFixture : IAsyncLifetime
             builder.UseSetting("ConnectionStrings:FocusDb", connection);
             builder.UseSetting("Jwt:Key", key);
             builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?> {
-                ["ConnectionStrings:FocusDb"] = connection, ["Jwt:Key"] = key
+                ["ConnectionStrings:FocusDb"] = connection, ["Jwt:Key"] = key,
+                // Tắt worker timeout để fixture không tự quét xen vào từng test.
+                ["SessionTimeout:Enabled"] = "false"
             }));
             builder.ConfigureServices(services =>
             {

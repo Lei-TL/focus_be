@@ -117,15 +117,48 @@ public sealed class SessionStore(FocusDbContext db) : ISessionStore
             .SingleOrDefaultAsync(ct);
         if (session is null) return (EndSessionOutcome.SessionNotFound, null);
         if (session.Status != SessionStatus.Active) return (EndSessionOutcome.AlreadyClosed, session);
-        var (endedAt, gross) = SessionTiming.Finish(session.StartedAtServer, clock.GetUtcNow());
-        session.EndedAtServer = endedAt;
-        session.GrossSeconds = gross;
-        session.Status = status;
+        Close(session, status, clock.GetUtcNow());
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         // F01: trả giá trị thực đã lưu (reload), không trả entity đang tracking —
         // retry đọc lại từ DB nên hai response phải khớp chính xác, kể cả tick dưới microsecond.
         var persisted = await db.Sessions.AsNoTracking().SingleAsync(x => x.Id == session.Id, ct);
         return (EndSessionOutcome.Ended, persisted);
+    }
+
+    public async Task<int> CloseExpiredActiveSessionsAsync(DateTimeOffset now, int batchSize,
+        CancellationToken ct)
+    {
+        // D5: quét trang Active quá mốc now > StartedAtServer + PlannedSeconds + 7200 giây,
+        // tối đa batchSize, khóa SKIP LOCKED để worker/process khác không giẫm lên nhau.
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        var expired = await db.Sessions
+            .FromSql($"""
+                SELECT * FROM sessions
+                WHERE status = {(int)SessionStatus.Active}
+                  AND started_at_server + make_interval(secs => planned_seconds + {SessionTimeoutPolicy.GraceSeconds}) < {now}
+                ORDER BY started_at_server
+                LIMIT {batchSize}
+                FOR UPDATE SKIP LOCKED
+                """)
+            .ToListAsync(ct);
+        foreach (var session in expired)
+            // D4: chốt theo mốc chính sách, không theo lúc worker tỉnh lại; cùng primitive
+            // SessionTiming.Finish với end thủ công (floor elapsed, clamp Int32).
+            Close(session, SessionStatus.Cancelled,
+                SessionTimeoutPolicy.PolicyEnd(session.StartedAtServer, session.PlannedSeconds));
+        if (expired.Count > 0) await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return expired.Count;
+    }
+
+    // Cùng primitive đóng phiên cho end thủ công và timeout: clock lùi dùng StartedAtServer,
+    // GrossSeconds = floor elapsed, clamp trước cast Int32 (D4).
+    private static void Close(Session session, SessionStatus status, DateTimeOffset endedInstant)
+    {
+        var (endedAt, gross) = SessionTiming.Finish(session.StartedAtServer, endedInstant);
+        session.EndedAtServer = endedAt;
+        session.GrossSeconds = gross;
+        session.Status = status;
     }
 }

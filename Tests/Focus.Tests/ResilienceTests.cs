@@ -83,6 +83,8 @@ internal static class TestSettings
         ["Jwt:Issuer"] = "Focus",
         ["Jwt:Audience"] = "Focus.App",
         ["Jwt:AccessMinutes"] = "30",
-        ["Jwt:RefreshDays"] = "30"
+        ["Jwt:RefreshDays"] = "30",
+        // Host test trỏ DB không tới được; tắt worker timeout để không tạo log/scan thừa.
+        ["SessionTimeout:Enabled"] = "false"
     };
 }

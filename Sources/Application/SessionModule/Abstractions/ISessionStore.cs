@@ -18,4 +18,7 @@ public interface ISessionStore
     Task<(RecordEventsOutcome Outcome, int InsertedCount)> TryRecordEventsAsync(Guid ownerId,
         Guid sessionId, IReadOnlyList<(SessionEventData Event, DateTimeOffset ServerTs, bool IsSuspicious)> batch,
         CancellationToken ct);
+    // D4/D5: đóng hàng loạt phiên Active còn sót lại quá mốc chính sách, tối đa batchSize mỗi lượt.
+    // Chỉ chạm phiên còn Active, khóa row SKIP LOCKED để nhiều worker/process không ghi đè.
+    Task<int> CloseExpiredActiveSessionsAsync(DateTimeOffset now, int batchSize, CancellationToken ct);
 }

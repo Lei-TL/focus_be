@@ -9,6 +9,7 @@ using Infrastructure.UserModule.Persistence;
 using Infrastructure.UserModule.Security;
 using Infrastructure.WorkItemModule.Persistence;
 using Infrastructure.SessionModule.Persistence;
+using Infrastructure.SessionModule.BackgroundServices;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -51,9 +52,14 @@ public static class DependencyInjection
         return services;
     }
 
-    public static IServiceCollection AddSessionInfrastructure(this IServiceCollection services)
+    public static IServiceCollection AddSessionInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddScoped<ISessionStore, SessionStore>();
+        var timeout = new SessionTimeoutWorkerOptions();
+        configuration.GetSection("SessionTimeout").Bind(timeout);
+        services.AddSingleton(timeout);
+        if (timeout.Enabled)
+            services.AddHostedService<SessionTimeoutWorker>();
         return services;
     }
 }

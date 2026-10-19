@@ -281,6 +281,8 @@ public sealed class SessionOpenApiTests
             ["Jwt:Audience"] = "Focus.App",
             ["Jwt:AccessMinutes"] = "30",
             ["Jwt:RefreshDays"] = "30",
+            // Không khởi động worker timeout: test này không chạm DB.
+            ["SessionTimeout:Enabled"] = "false",
             ["urls"] = "http://127.0.0.1:0",
         };
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = environmentName });

@@ -13,6 +13,7 @@ $env:Jwt__Issuer="Focus"
 $env:Jwt__Audience="Focus.App"
 $env:Jwt__AccessMinutes="30"
 $env:Jwt__RefreshDays="30"
+$env:SessionTimeout__Enabled="false"
 dotnet run --project Sources/WebApis -- --export-openapi
 ```
 
