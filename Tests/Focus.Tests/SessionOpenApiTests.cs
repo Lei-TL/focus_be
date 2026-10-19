@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Domain.Enums;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
@@ -145,6 +147,112 @@ public sealed class SessionOpenApiTests
         {
             await app.StopAsync();
         }
+    }
+
+    [Fact]
+    public async Task Response_schemas_require_every_property()
+    {
+        await using var app = BuildApp("Development");
+        var generated = await GenerateNormalizedAsync(app);
+
+        using var document = JsonDocument.Parse(generated);
+        var schemas = document.RootElement.GetProperty("components").GetProperty("schemas");
+
+        foreach (var type in OpenApiContract.ResponseDtoTypes)
+        {
+            var name = OpenApiContract.SchemaNameFor(type);
+            Assert.True(schemas.TryGetProperty(name, out var schema), $"Thieu schema {name}.");
+            var required = schema.GetProperty("required").EnumerateArray()
+                .Select(x => x.GetString()!).ToHashSet();
+            var properties = schema.GetProperty("properties");
+
+            foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                var jsonName = OpenApiContract.JsonName(property.Name);
+                Assert.True(properties.TryGetProperty(jsonName, out _), $"{name}.{jsonName} thieu trong schema.");
+                Assert.Contains(jsonName, required);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task Enum_fields_match_domain_enum_names()
+    {
+        await using var app = BuildApp("Development");
+        var generated = await GenerateNormalizedAsync(app);
+
+        using var document = JsonDocument.Parse(generated);
+        var schemas = document.RootElement.GetProperty("components").GetProperty("schemas");
+
+        foreach (var ((schemaName, property), enumType) in OpenApiContract.EnumFields)
+        {
+            var values = schemas.GetProperty(schemaName).GetProperty("properties")
+                .GetProperty(property).GetProperty("enum").EnumerateArray()
+                .Select(x => x.GetString()!).ToHashSet();
+            Assert.Equal(Enum.GetNames(enumType).ToHashSet(), values);
+        }
+
+        var reason = schemas.GetProperty("EndSessionRequest").GetProperty("properties")
+            .GetProperty("reason").GetProperty("enum").EnumerateArray()
+            .Select(x => x.GetString()!).ToHashSet();
+        Assert.Equal(
+            new[] { nameof(SessionStatus.Completed), nameof(SessionStatus.Cancelled) }.ToHashSet(),
+            reason);
+    }
+
+    [Fact]
+    public async Task Requests_require_only_explicit_fields_and_bound_list_query()
+    {
+        await using var app = BuildApp("Development");
+        var generated = await GenerateNormalizedAsync(app);
+
+        using var document = JsonDocument.Parse(generated);
+        var root = document.RootElement;
+        var schemas = root.GetProperty("components").GetProperty("schemas");
+
+        static HashSet<string> Required(JsonElement schema) => schema.GetProperty("required")
+            .EnumerateArray().Select(x => x.GetString()!).ToHashSet();
+
+        // StartSessionRequest: workItemId bat buoc, plannedSeconds tuy chon.
+        var start = schemas.GetProperty("StartSessionRequest");
+        var startRequired = Required(start);
+        Assert.Contains("workItemId", startRequired);
+        Assert.DoesNotContain("plannedSeconds", startRequired);
+        Assert.False(start.GetProperty("properties").GetProperty("workItemId").GetProperty("nullable").GetBoolean());
+
+        // SessionEventInput: chi 4 field bat buoc.
+        var events = schemas.GetProperty("SessionEventInput");
+        Assert.Equal(
+            new[] { "clientEventId", "type", "source", "clientTs" }.ToHashSet(),
+            Required(events));
+
+        // RecordSessionEventsRequest.events: 1..200 phan tu.
+        var eventsArray = schemas.GetProperty("RecordSessionEventsRequest")
+            .GetProperty("properties").GetProperty("events");
+        Assert.Equal(1, eventsArray.GetProperty("minItems").GetInt32());
+        Assert.Equal(200, eventsArray.GetProperty("maxItems").GetInt32());
+
+        // GET /work-items: page/pageSize khong required, co min/max/default.
+        var parameters = root.GetProperty("paths").GetProperty("/work-items")
+            .GetProperty("get").GetProperty("parameters");
+        JsonElement Query(string name) =>
+            parameters.EnumerateArray().Single(p => p.GetProperty("name").GetString() == name);
+
+        foreach (var name in new[] { "page", "pageSize" })
+        {
+            var parameter = Query(name);
+            Assert.False(
+                parameter.TryGetProperty("required", out var required) && required.GetBoolean(),
+                $"{name} khong duoc required.");
+        }
+
+        var page = Query("page").GetProperty("schema");
+        Assert.Equal(1d, page.GetProperty("minimum").GetDouble());
+        Assert.Equal(1, page.GetProperty("default").GetInt32());
+        var pageSize = Query("pageSize").GetProperty("schema");
+        Assert.Equal(1d, pageSize.GetProperty("minimum").GetDouble());
+        Assert.Equal(100d, pageSize.GetProperty("maximum").GetDouble());
+        Assert.Equal(20, pageSize.GetProperty("default").GetInt32());
     }
 
     private static async Task<string> GenerateNormalizedAsync(WebApplication app)

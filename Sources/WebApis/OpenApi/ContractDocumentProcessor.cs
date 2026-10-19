@@ -1,0 +1,124 @@
+using Domain.Enums;
+using NJsonSchema;
+using NSwag;
+using NSwag.Generation.Processors;
+using NSwag.Generation.Processors.Contexts;
+
+namespace WebApis.OpenApi;
+
+// Bổ sung phần NSwag không sinh: danh sách giá trị enum (lấy từ Domain/Enums, tự
+// đồng bộ khi enum đổi), giới hạn validator của query/nội dung, default của
+// page/pageSize, và description cho response còn rỗng (đặc biệt 409).
+public sealed class ContractDocumentProcessor : IDocumentProcessor
+{
+    private static readonly IReadOnlyDictionary<string, string> ConflictDescriptions =
+        new Dictionary<string, string>
+        {
+            ["/auth/register"] = "Email already registered",
+            ["/sessions/start"] = "Work item is not open or an active session already exists",
+            ["/sessions/{id}/events"] = "Session is already closed",
+            ["/work-items/{id}/dependencies"] = "Dependency already exists",
+            ["/work-items/{id}"] = "Work item has sessions and cannot be deleted",
+        };
+
+    public void Process(DocumentProcessorContext context)
+    {
+        var document = context.Document;
+        foreach (var (schemaName, schema) in document.Components.Schemas)
+            ApplySchemaMetadata(schemaName, schema);
+        foreach (var (path, pathItem) in document.Paths)
+            ApplyOperationMetadata(path, pathItem);
+    }
+
+    private static void ApplySchemaMetadata(string schemaName, JsonSchema schema)
+    {
+        foreach (var (propertyName, propertySchema) in schema.Properties)
+        {
+            if (OpenApiContract.EnumFields.TryGetValue((schemaName, propertyName), out var enumType))
+                ApplyEnum(propertySchema, Enum.GetNames(enumType));
+            else if (schemaName == "EndSessionRequest" && propertyName == "reason")
+                ApplyEnum(propertySchema, OpenApiContract.EndReasonValues());
+
+            if (OpenApiContract.ArrayBounds.TryGetValue((schemaName, propertyName), out var bounds))
+            {
+                propertySchema.MinItems = bounds.Min;
+                propertySchema.MaxItems = bounds.Max;
+            }
+            if (OpenApiContract.StringBounds.TryGetValue((schemaName, propertyName), out var length))
+            {
+                propertySchema.MinLength = length.Min;
+                propertySchema.MaxLength = length.Max;
+            }
+        }
+    }
+
+    private static void ApplyOperationMetadata(string path, OpenApiPathItem pathItem)
+    {
+        foreach (var (method, operation) in pathItem)
+        {
+            foreach (var (status, response) in operation.Responses)
+            {
+                if (!string.IsNullOrEmpty(response.Description))
+                    continue;
+                response.Description = status == "409" && ConflictDescriptions.TryGetValue(path, out var conflict)
+                    ? conflict
+                    : DefaultDescription(status);
+            }
+
+            if (method == OpenApiOperationMethod.Get && path == "/work-items")
+                ApplyListQueryParameters(operation);
+        }
+    }
+
+    private static void ApplyListQueryParameters(OpenApiOperation operation)
+    {
+        foreach (var parameter in operation.Parameters)
+        {
+            if (parameter.Kind != OpenApiParameterKind.Query || parameter.Schema is null)
+                continue;
+            switch (parameter.Name)
+            {
+                case "status":
+                    parameter.Description = "Filter by work item status (default: all)";
+                    ApplyEnum(parameter.Schema, Enum.GetNames<WorkItemStatus>());
+                    break;
+                case "type":
+                    parameter.Description = "Filter by task type (default: all)";
+                    ApplyEnum(parameter.Schema, Enum.GetNames<TaskType>());
+                    break;
+                case "page":
+                    parameter.IsRequired = false;
+                    parameter.Description = "Page number (default 1, minimum 1)";
+                    parameter.Schema.Minimum = 1;
+                    parameter.Schema.Default = 1;
+                    break;
+                case "pageSize":
+                    parameter.IsRequired = false;
+                    parameter.Description = "Page size (default 20, minimum 1, maximum 100)";
+                    parameter.Schema.Minimum = 1;
+                    parameter.Schema.Maximum = 100;
+                    parameter.Schema.Default = 20;
+                    break;
+            }
+        }
+    }
+
+    private static void ApplyEnum(JsonSchema schema, IReadOnlyList<string> values)
+    {
+        schema.Type = JsonObjectType.String;
+        schema.Enumeration.Clear();
+        foreach (var value in values)
+            schema.Enumeration.Add(value);
+    }
+
+    private static string DefaultDescription(string status) => status switch
+    {
+        "400" => "Bad Request",
+        "401" => "Unauthorized",
+        "403" => "Forbidden",
+        "404" => "Not Found",
+        "409" => "Conflict",
+        "429" => "Too Many Requests",
+        _ => status,
+    };
+}

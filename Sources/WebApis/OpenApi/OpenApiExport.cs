@@ -9,6 +9,25 @@ public static class OpenApiExport
 {
     public const string DocumentName = "v1";
     public const string ExportArgument = "--export-openapi";
+    private const string SolutionFile = "Web_Apis.slnx";
+    private const string SolutionDirectory = "Sources";
+
+    // Định vị contracts/openapi.json từ thư mục assembly, không phụ thuộc cwd:
+    // đi lên tới thư mục gốc repo (chứa Sources/Web_Apis.slnx). Sai chỗ -> lỗi rõ.
+    public static string ResolveContractsPath()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null)
+        {
+            if (File.Exists(Path.Combine(directory.FullName, SolutionDirectory, SolutionFile)))
+                return Path.Combine(directory.FullName, "contracts", "openapi.json");
+            directory = directory.Parent;
+        }
+
+        throw new InvalidOperationException(
+            $"Cannot find repository root ({SolutionDirectory}/{SolutionFile}) above {AppContext.BaseDirectory}. " +
+            "Run the export from inside the repository.");
+    }
 
     public static string Normalize(string json)
     {

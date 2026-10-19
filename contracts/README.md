@@ -4,7 +4,7 @@
 là nguồn sự thật để FE sinh type bằng `openapi-typescript`. File tái tạo
 được bằng một lệnh, có test chặn lệch (`SessionOpenApiTests`).
 
-## Tái tạo schema (một lệnh, từ thư mục repo)
+## Tái tạo schema (một lệnh, chạy được từ mọi thư mục)
 
 ```powershell
 $env:ConnectionStrings__FocusDb="Host=127.0.0.1;Port=1;Database=focus_export;Username=focus;Password=export-only;Timeout=2"
@@ -19,7 +19,8 @@ dotnet run --project Sources/WebApis -- --export-openapi
 Lệnh build app với cấu hình giả (không mở kết nối DB, không chạy request nào),
 sinh schema qua `IOpenApiDocumentGenerator` (cùng document đang phục vụ ở
 `/swagger/v1/swagger.json` khi môi trường không phải Production), chuẩn hóa rồi
-ghi đè `contracts/openapi.json` và thoát.
+ghi đè `contracts/openapi.json` và thoát. Đích ghi do `OpenApiExport.ResolveContractsPath()`
+tự dò lên từ thư mục assembly tới `Sources/Web_Apis.slnx`, không phụ thuộc thư mục gọi.
 
 ## Tính ổn định
 
@@ -34,6 +35,16 @@ ghi đè `contracts/openapi.json` và thoát.
 - `/health` là minimal API nên ApiExplorer không thấy; schema của nó
   (GET, 200/503, `{status}`) do `HealthEndpointDocumentProcessor` bổ sung,
   khớp mapping trong `WebApplicationExtensions`.
+
+## Bảo đảm cho codegen FE
+
+- Mọi property của DTO response (`Application.*`) đều nằm trong `required`
+  (kể cả property nullable), vì serializer ghi cả giá trị `null`. FE sinh type
+  không có `?` trên các field này. `OpenApiRequiredResponseIntegrationTests`
+  đối chiếu response thật với tập `required`.
+- Field nhận tên enum Domain được gắn `enum` (giá trị chữ, không phải số); giới
+  hạn validator không tự suy được (`page`/`pageSize`, độ dài mảng, độ dài chuỗi)
+  được điền `minLength`/`maxLength`/`minItems`/`maxItems`.
 
 ## Quy tắc cập nhật
 

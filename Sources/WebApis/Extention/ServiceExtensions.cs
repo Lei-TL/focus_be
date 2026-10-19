@@ -59,7 +59,9 @@ public static class ServiceExtensions
                 settings.Version = ApiInfo.Version;
                 settings.Description = "Focus API — OpenAPI contracts for FE codegen.";
                 settings.DocumentProcessors.Add(new HealthEndpointDocumentProcessor());
+                settings.DocumentProcessors.Add(new ContractDocumentProcessor());
                 settings.OperationProcessors.Add(new RequireBearerAuthProcessor());
+                settings.SchemaSettings.SchemaProcessors.Add(new ContractSchemaProcessor());
             };
         });
         return services;

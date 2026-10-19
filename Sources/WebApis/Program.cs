@@ -43,8 +43,7 @@ public partial class Program
             var generator = app.Services.GetRequiredService<IOpenApiDocumentGenerator>();
             var document = await generator.GenerateAsync(OpenApiExport.DocumentName);
             var json = OpenApiExport.Normalize(document.ToJson());
-            var path = Path.GetFullPath(Path.Combine(
-                app.Environment.ContentRootPath, "..", "..", "contracts", "openapi.json"));
+            var path = OpenApiExport.ResolveContractsPath();
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             await File.WriteAllTextAsync(path, json);
             Console.WriteLine($"exported openapi to: {path}");

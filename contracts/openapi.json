@@ -15,6 +15,11 @@
         "additionalProperties": false,
         "properties": {
           "status": {
+            "enum": [
+              "Open",
+              "Done",
+              "Archived"
+            ],
             "minLength": 1,
             "nullable": false,
             "type": "string"
@@ -29,6 +34,12 @@
         "additionalProperties": false,
         "properties": {
           "complexity": {
+            "enum": [
+              "S",
+              "M",
+              "L",
+              "XL"
+            ],
             "minLength": 1,
             "nullable": false,
             "type": "string"
@@ -45,11 +56,23 @@
             "type": "string"
           },
           "title": {
+            "maxLength": 200,
             "minLength": 1,
             "nullable": false,
             "type": "string"
           },
           "type": {
+            "enum": [
+              "Analysis",
+              "Design",
+              "Coding",
+              "Testing",
+              "Debugging",
+              "CodeReview",
+              "Refactor",
+              "Documentation",
+              "Learning"
+            ],
             "minLength": 1,
             "nullable": false,
             "type": "string"
@@ -85,12 +108,20 @@
             "type": "string"
           }
         },
+        "required": [
+          "workItemId",
+          "dependsOnWorkItemId"
+        ],
         "type": "object"
       },
       "EndSessionRequest": {
         "additionalProperties": false,
         "properties": {
           "reason": {
+            "enum": [
+              "Completed",
+              "Cancelled"
+            ],
             "minLength": 1,
             "nullable": false,
             "type": "string"
@@ -125,6 +156,11 @@
             "type": "string"
           },
           "status": {
+            "enum": [
+              "Active",
+              "Completed",
+              "Cancelled"
+            ],
             "type": "string"
           },
           "workItemId": {
@@ -132,6 +168,15 @@
             "type": "string"
           }
         },
+        "required": [
+          "sessionId",
+          "workItemId",
+          "status",
+          "serverStartTime",
+          "serverEndTime",
+          "plannedSeconds",
+          "grossSeconds"
+        ],
         "type": "object"
       },
       "GetWorkItemRequest": {
@@ -212,6 +257,12 @@
             "type": "integer"
           }
         },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
         "type": "object"
       },
       "ProblemDetails": {
@@ -250,6 +301,8 @@
             "items": {
               "$ref": "#/components/schemas/SessionEventInput"
             },
+            "maxItems": 200,
+            "minItems": 1,
             "nullable": false,
             "type": "array"
           }
@@ -275,6 +328,11 @@
             "type": "integer"
           }
         },
+        "required": [
+          "receivedCount",
+          "insertedCount",
+          "duplicateCount"
+        ],
         "type": "object"
       },
       "RefreshRequest": {
@@ -356,6 +414,11 @@
             "type": "string"
           },
           "status": {
+            "enum": [
+              "Active",
+              "Completed",
+              "Cancelled"
+            ],
             "type": "string"
           },
           "workItemId": {
@@ -363,6 +426,13 @@
             "type": "string"
           }
         },
+        "required": [
+          "sessionId",
+          "workItemId",
+          "serverStartTime",
+          "plannedSeconds",
+          "status"
+        ],
         "type": "object"
       },
       "SessionEventInput": {
@@ -370,22 +440,39 @@
         "properties": {
           "clientEventId": {
             "format": "guid",
+            "nullable": false,
             "type": "string"
           },
           "clientTs": {
             "format": "date-time",
-            "nullable": true,
+            "nullable": false,
             "type": "string"
           },
           "source": {
-            "nullable": true,
+            "enum": [
+              "Device",
+              "VsCode"
+            ],
+            "nullable": false,
             "type": "string"
           },
           "type": {
-            "nullable": true,
+            "enum": [
+              "Heartbeat",
+              "Foreground",
+              "Background",
+              "Killed"
+            ],
+            "nullable": false,
             "type": "string"
           }
         },
+        "required": [
+          "clientEventId",
+          "type",
+          "source",
+          "clientTs"
+        ],
         "type": "object"
       },
       "StartSessionRequest": {
@@ -400,9 +487,13 @@
           },
           "workItemId": {
             "format": "guid",
+            "nullable": false,
             "type": "string"
           }
         },
+        "required": [
+          "workItemId"
+        ],
         "type": "object"
       },
       "TokenPair": {
@@ -423,12 +514,24 @@
             "type": "string"
           }
         },
+        "required": [
+          "accessToken",
+          "refreshToken",
+          "accessExpiresAt",
+          "refreshExpiresAt"
+        ],
         "type": "object"
       },
       "UpdateWorkItemRequest": {
         "additionalProperties": false,
         "properties": {
           "complexity": {
+            "enum": [
+              "S",
+              "M",
+              "L",
+              "XL"
+            ],
             "minLength": 1,
             "nullable": false,
             "type": "string"
@@ -445,11 +548,23 @@
             "type": "string"
           },
           "title": {
+            "maxLength": 200,
             "minLength": 1,
             "nullable": false,
             "type": "string"
           },
           "type": {
+            "enum": [
+              "Analysis",
+              "Design",
+              "Coding",
+              "Testing",
+              "Debugging",
+              "CodeReview",
+              "Refactor",
+              "Documentation",
+              "Learning"
+            ],
             "minLength": 1,
             "nullable": false,
             "type": "string"
@@ -487,6 +602,10 @@
             "type": "string"
           },
           "role": {
+            "enum": [
+              "User",
+              "Admin"
+            ],
             "type": "string"
           },
           "seed": {
@@ -497,6 +616,15 @@
             "type": "string"
           }
         },
+        "required": [
+          "id",
+          "email",
+          "displayName",
+          "seed",
+          "defaultSessionMinutes",
+          "timeZoneId",
+          "role"
+        ],
         "type": "object"
       },
       "WorkItemDetail": {
@@ -508,6 +636,12 @@
             "type": "string"
           },
           "complexity": {
+            "enum": [
+              "S",
+              "M",
+              "L",
+              "XL"
+            ],
             "type": "string"
           },
           "createdAt": {
@@ -528,12 +662,28 @@
             "type": "string"
           },
           "status": {
+            "enum": [
+              "Open",
+              "Done",
+              "Archived"
+            ],
             "type": "string"
           },
           "title": {
             "type": "string"
           },
           "type": {
+            "enum": [
+              "Analysis",
+              "Design",
+              "Coding",
+              "Testing",
+              "Debugging",
+              "CodeReview",
+              "Refactor",
+              "Documentation",
+              "Learning"
+            ],
             "type": "string"
           },
           "updatedAt": {
@@ -546,6 +696,19 @@
             "type": "integer"
           }
         },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "type",
+          "complexity",
+          "deadline",
+          "status",
+          "userEstimateMinutes",
+          "closedAt",
+          "createdAt",
+          "updatedAt"
+        ],
         "type": "object"
       },
       "WorkItemDetailWithLinks": {
@@ -557,6 +720,12 @@
             "type": "string"
           },
           "complexity": {
+            "enum": [
+              "S",
+              "M",
+              "L",
+              "XL"
+            ],
             "type": "string"
           },
           "createdAt": {
@@ -584,12 +753,28 @@
             "type": "string"
           },
           "status": {
+            "enum": [
+              "Open",
+              "Done",
+              "Archived"
+            ],
             "type": "string"
           },
           "title": {
             "type": "string"
           },
           "type": {
+            "enum": [
+              "Analysis",
+              "Design",
+              "Coding",
+              "Testing",
+              "Debugging",
+              "CodeReview",
+              "Refactor",
+              "Documentation",
+              "Learning"
+            ],
             "type": "string"
           },
           "updatedAt": {
@@ -602,6 +787,20 @@
             "type": "integer"
           }
         },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "type",
+          "complexity",
+          "deadline",
+          "status",
+          "userEstimateMinutes",
+          "closedAt",
+          "createdAt",
+          "updatedAt",
+          "dependsOnWorkItemIds"
+        ],
         "type": "object"
       }
     },
@@ -788,7 +987,7 @@
             "description": "Bad Request"
           },
           "409": {
-            "description": ""
+            "description": "Email already registered"
           },
           "429": {
             "description": "Too Many Requests"
@@ -888,7 +1087,7 @@
             "description": "Not Found"
           },
           "409": {
-            "description": ""
+            "description": "Work item is not open or an active session already exists"
           }
         },
         "security": [
@@ -1023,7 +1222,7 @@
             "description": "Not Found"
           },
           "409": {
-            "description": ""
+            "description": "Session is already closed"
           }
         },
         "security": [
@@ -1042,36 +1241,59 @@
         "operationId": "WebApisEndpointsWorkItemModuleListListWorkItemsEndpoint",
         "parameters": [
           {
+            "description": "Filter by work item status (default: all)",
             "in": "query",
             "name": "status",
             "schema": {
+              "enum": [
+                "Open",
+                "Done",
+                "Archived"
+              ],
               "nullable": true,
               "type": "string"
             }
           },
           {
+            "description": "Filter by task type (default: all)",
             "in": "query",
             "name": "type",
             "schema": {
+              "enum": [
+                "Analysis",
+                "Design",
+                "Coding",
+                "Testing",
+                "Debugging",
+                "CodeReview",
+                "Refactor",
+                "Documentation",
+                "Learning"
+              ],
               "nullable": true,
               "type": "string"
             }
           },
           {
+            "description": "Page number (default 1, minimum 1)",
             "in": "query",
             "name": "page",
-            "required": true,
             "schema": {
+              "default": 1,
               "format": "int32",
+              "minimum": 1.0,
               "type": "integer"
             }
           },
           {
+            "description": "Page size (default 20, minimum 1, maximum 100)",
             "in": "query",
             "name": "pageSize",
-            "required": true,
             "schema": {
+              "default": 20,
               "format": "int32",
+              "maximum": 100.0,
+              "minimum": 1.0,
               "type": "integer"
             }
           }
@@ -1187,7 +1409,7 @@
             "description": "Not Found"
           },
           "409": {
-            "description": ""
+            "description": "Work item has sessions and cannot be deleted"
           }
         },
         "security": [
@@ -1361,7 +1583,7 @@
             "description": "Not Found"
           },
           "409": {
-            "description": ""
+            "description": "Dependency already exists"
           }
         },
         "security": [
