@@ -78,3 +78,6 @@ $RECYCLE.BIN/
 # Thư mục Migrations/ PHẢI được commit. Đừng thêm nó vào file này.
 # Migration là một phần của mã nguồn: mất nó thì không dựng lại được
 # lịch sử schema, và mỗi máy sẽ sinh ra một chuỗi migration khác nhau.
+
+# ---- GitNexus local code index ----
+.gitnexus/
