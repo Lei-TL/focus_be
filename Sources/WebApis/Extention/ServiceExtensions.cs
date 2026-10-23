@@ -48,13 +48,14 @@ public static class ServiceExtensions
         return services;
     }
 
-    // CORS chỉ cần cho Expo web (app native không bị chặn). Không cấu hình origin
-    // thì không đăng ký CORS để mặc định Production không mở cross-origin.
+    // CORS chỉ cần cho Expo web (app native không bị chặn). Policy luôn được
+    // đăng ký, kể cả khi không có origin nào: danh sách rỗng thì middleware
+    // không gắn header CORS, nên mặc định Production vẫn đóng cross-origin.
+    // Đây là nơi duy nhất đọc `Cors:AllowedOrigins`; giá trị được chốt lúc khởi
+    // động nên đổi origin phải restart app.
     public static IServiceCollection AddProjectCors(this IServiceCollection services, IConfiguration configuration)
     {
         var origins = CorsConfiguration.ReadAllowedOrigins(configuration);
-        if (origins.Length == 0)
-            return services;
         services.AddCors(options => options.AddDefaultPolicy(policy => policy
             .WithOrigins(origins)
             .WithHeaders("Authorization", "Content-Type")

@@ -1,9 +1,11 @@
 using FastEndpoints;
 using FastEndpoints.Swagger;
+using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.DependencyInjection;
 using WebApis.OpenApi;
 
 namespace WebApis.Extention;
@@ -16,8 +18,11 @@ public static class WebApplicationExtensions
     {
         app.UseRouting();
         // CORS ngay sau routing và trước auth/rate limiter: preflight OPTIONS được
-        // middleware CORS xử lý và short-circuit nên không bị 401/429.
-        if (CorsConfiguration.ReadAllowedOrigins(app.Configuration).Length > 0)
+        // middleware CORS xử lý và short-circuit nên không bị 401/429. Điều kiện
+        // duy nhất là host có gọi AddProjectCors (nơi đọc `Cors:AllowedOrigins`);
+        // danh sách rỗng = policy không cho origin nào, và origin chốt lúc khởi
+        // động nên đổi cấu hình phải restart.
+        if (app.Services.GetService<ICorsPolicyProvider>() is not null)
             app.UseCors();
         app.UseAuthentication();
         app.UseAuthorization();
