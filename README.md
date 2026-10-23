@@ -16,7 +16,7 @@ Sao chép `.env.example` thành `.env` rồi thay các giá trị giữ chỗ:
 |---|---|
 | `POSTGRES_PASSWORD` | Mật khẩu PostgreSQL local (bắt buộc). |
 | `POSTGRES_PORT` | Cổng Postgres publish ra host, mặc định `55432`. |
-| `JWT__KEY` | Khóa ký JWT cho stack Docker, tối thiểu 32 byte (bắt buộc). |
+| `JWT__KEY` | Khóa ký JWT cho stack Docker, tối thiểu 32 byte (bắt buộc khi chạy profile `api`, không cần cho bước chỉ dựng Postgres). |
 | `JWT__ISSUER`, `JWT__AUDIENCE`, `JWT__ACCESSMINUTES`, `JWT__REFRESHDAYS` | Cấu hình JWT, có giá trị mặc định. |
 | `API_BIND`, `API_PORT` | Địa chỉ/cổng publish API của compose, mặc định `0.0.0.0:8080`. |
 
@@ -28,7 +28,7 @@ Sao chép `.env.example` thành `.env` rồi thay các giá trị giữ chỗ:
 docker compose up -d
 ```
 
-Lệnh mặc định chỉ dựng `postgres` tại `127.0.0.1:${POSTGRES_PORT}` (mặc định `55432`). Service `api` nằm dưới profile `api` nên không tự chạy.
+Lệnh mặc định chỉ dựng `postgres` tại `127.0.0.1:${POSTGRES_PORT}` (mặc định `55432`). Service `api` nằm dưới profile `api` nên không tự chạy. Bước này chỉ cần `POSTGRES_PASSWORD`; `JWT__KEY` chỉ bắt buộc khi chạy profile `api`.
 
 ## 3. Chạy migration
 
@@ -39,9 +39,13 @@ $env:ConnectionStrings__FocusDb = "Host=127.0.0.1;Port=55432;Database=focus;User
 dotnet ef database update --project Sources/Infrastructure --startup-project Sources/WebApis
 ```
 
+Nếu đổi `POSTGRES_PORT` trong `.env`, sửa `Port=...` cho khớp.
+
 ## 4. Chạy API
 
-Cách A — chạy trên máy dev:
+Có hai luồng độc lập và dùng **cổng khác nhau**. Chọn một luồng rồi giữ đúng cổng đó cho các lệnh ở mục 5 và 6.
+
+### Cách A — `dotnet run` trên máy dev (cổng 5246)
 
 ```powershell
 $env:ConnectionStrings__FocusDb = "Host=127.0.0.1;Port=55432;Database=focus;Username=focus;Password=<POSTGRES_PASSWORD>"
@@ -51,40 +55,56 @@ $env:Jwt__AccessMinutes = "30"; $env:Jwt__RefreshDays = "30"
 dotnet run --project Sources/WebApis
 ```
 
-Theo `launchSettings.json`, profile `http` lắng nghe `http://focus-be.dev.localhost:5246`.
+Theo `launchSettings.json`, profile mặc định `http` lắng nghe `http://focus-be.dev.localhost:5246`; từ máy dev gọi `http://localhost:5246` cũng tới API.
 
-Cách B — chạy cả stack bằng Docker:
+### Cách B — compose (cổng `API_PORT`, mặc định 8080)
 
 ```powershell
 docker compose --profile api up -d --build
 ```
 
-API ở `http://localhost:${API_PORT}` (mặc định `8080`). Container lấy `ConnectionStrings__FocusDb` và `Jwt__*` từ `.env`.
+API ở `http://localhost:<API_PORT>` (mặc định `8080`). Container lấy `ConnectionStrings__FocusDb` và `Jwt__*` từ `.env`. `JWT__KEY` bắt buộc cho luồng này: thiếu khóa thì container `api` dừng ngay khi khởi động với lỗi `Jwt:Key must contain at least 32 bytes.`; riêng Postgres vẫn dựng được mà không cần `JWT__KEY`.
 
-Ghi chú bind: compose publish `${API_BIND:-0.0.0.0}:${API_PORT:-8080}:8080`. Mặc định `0.0.0.0` để thiết bị thật trong LAN gọi được; đổi `API_BIND=127.0.0.1` nếu chỉ dùng simulator/emulator. Khi chạy `dotnet run`, Kestrel chỉ bind loopback nên Android emulator/thiết bị thật cần chạy API bind `0.0.0.0` (ví dụ `--urls http://0.0.0.0:8080`) hoặc dùng compose.
+Ghi chú bind: compose publish `${API_BIND:-0.0.0.0}:${API_PORT:-8080}:8080`. Mặc định `0.0.0.0` để thiết bị thật trong LAN gọi được; đổi `API_BIND=127.0.0.1` nếu chỉ dùng simulator/emulator. Khi chạy `dotnet run` (Cách A), Kestrel chỉ bind loopback nên Android emulator/thiết bị thật cần chạy API bind `0.0.0.0` (ví dụ `dotnet run --project Sources/WebApis --urls http://0.0.0.0:5246`) hoặc dùng compose.
 
 ## 5. Tạo tài khoản test
 
-Email/mật khẩu lấy từ tham số hoặc biến môi trường; script không in mật khẩu và không ghi file. Chạy lại an toàn: email đã tồn tại (HTTP 409) được báo là "đã tồn tại".
+Email/mật khẩu lấy từ tham số hoặc biến môi trường; script không in mật khẩu và không ghi file. Chạy lại an toàn: email đã tồn tại (HTTP 409) được báo là "đã tồn tại". Script mặc định gọi `http://localhost:5246` (Cách A); đặt `FOCUS_API_URL` khi dùng Cách B.
+
+Cách A — `dotnet run` (cổng 5246):
 
 ```powershell
-$env:FOCUS_API_URL = "http://localhost:8080"
+$env:FOCUS_API_URL = "http://localhost:5246"
 $env:FOCUS_TEST_EMAIL = "dev@example.com"
 $env:FOCUS_TEST_PASSWORD = "<mật khẩu test, 12-128 ký tự>"
 ./scripts/dev-register.ps1
 ```
 
+Cách B — compose (cổng `API_PORT`, mặc định 8080):
+
+```powershell
+$env:FOCUS_API_URL = "http://localhost:8080"   # đổi theo API_PORT trong .env
+$env:FOCUS_TEST_EMAIL = "dev@example.com"
+$env:FOCUS_TEST_PASSWORD = "<mật khẩu test, 12-128 ký tự>"
+./scripts/dev-register.ps1
+```
+
+Bản shell dùng cùng biến môi trường:
+
 ```sh
-FOCUS_API_URL=http://localhost:8080 FOCUS_TEST_EMAIL=dev@example.com FOCUS_TEST_PASSWORD='<mật khẩu test>' sh ./scripts/dev-register.sh
+FOCUS_API_URL=http://localhost:5246 FOCUS_TEST_EMAIL=dev@example.com FOCUS_TEST_PASSWORD='<mật khẩu test>' sh ./scripts/dev-register.sh
 ```
 
 ## 6. Gọi thử
 
 ```powershell
-Invoke-RestMethod http://localhost:8080/health
+# Cách A — dotnet run (cổng 5246). Cách B — compose: đổi thành http://localhost:8080
+$api = "http://localhost:5246"
+
+Invoke-RestMethod "$api/health"
 
 $body = @{ email = "dev@example.com"; password = "<mật khẩu test>" } | ConvertTo-Json
-Invoke-RestMethod -Method Post -Uri http://localhost:8080/auth/login -ContentType "application/json" -Body $body
+Invoke-RestMethod -Method Post -Uri "$api/auth/login" -ContentType "application/json" -Body $body
 ```
 
 `/health` trả `200 {"status":"healthy"}` khi kết nối DB được, `503` khi không.
@@ -115,6 +135,6 @@ HTTP cleartext (không TLS) trên Android/iOS cần cấu hình phía ứng dụ
 ## Kiểm tra nhanh cấu hình
 
 ```powershell
-docker compose config                 # chỉ postgres
-docker compose --profile api config   # postgres + api
+docker compose config                 # chỉ postgres, không cần JWT__KEY
+docker compose --profile api config   # postgres + api (JWT__KEY chỉ cần khi chạy api)
 ```
