@@ -1,11 +1,12 @@
 #!/usr/bin/env sh
 # Tạo tài khoản test cho môi trường dev qua POST /auth/register.
 # Idempotent: email đã tồn tại (409) được coi là "đã tồn tại", không phải lỗi.
-# Email/mật khẩu lấy từ FOCUS_TEST_EMAIL/FOCUS_TEST_PASSWORD; base URL từ FOCUS_API_URL.
+# Email/mật khẩu lấy từ FOCUS_TEST_EMAIL/FOCUS_TEST_PASSWORD; base URL từ FOCUS_API_URL
+# (mặc định http://localhost:5246, cổng của `dotnet run`; luồng compose đặt FOCUS_API_URL).
 # Script không in mật khẩu và không ghi ra file.
 set -eu
 
-BASE_URL="${FOCUS_API_URL:-http://localhost:8080}"
+BASE_URL="${FOCUS_API_URL:-http://localhost:5246}"
 EMAIL="${FOCUS_TEST_EMAIL:-}"
 PASSWORD="${FOCUS_TEST_PASSWORD:-}"
 DISPLAY_NAME="${FOCUS_TEST_DISPLAY_NAME:-Dev Test}"

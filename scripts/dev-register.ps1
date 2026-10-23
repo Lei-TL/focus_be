@@ -5,7 +5,8 @@
 .DESCRIPTION
   Idempotent: email đã tồn tại (409) được coi là "đã tồn tại", không phải lỗi.
   Email/mật khẩu lấy từ tham số hoặc biến môi trường FOCUS_TEST_EMAIL/FOCUS_TEST_PASSWORD.
-  Base URL lấy từ -BaseUrl hoặc FOCUS_API_URL (mặc định http://localhost:8080).
+  Base URL lấy từ -BaseUrl hoặc FOCUS_API_URL (mặc định http://localhost:5246,
+  cổng của `dotnet run` theo launchSettings; luồng compose đặt FOCUS_API_URL).
   Script không in mật khẩu và không ghi ra file.
 .EXAMPLE
   ./scripts/dev-register.ps1 -Email dev@example.com -Password 'Secret12345!'
@@ -14,7 +15,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$BaseUrl = $(if ($env:FOCUS_API_URL) { $env:FOCUS_API_URL } else { "http://localhost:8080" }),
+    [string]$BaseUrl = $(if ($env:FOCUS_API_URL) { $env:FOCUS_API_URL } else { "http://localhost:5246" }),
     [string]$Email = $env:FOCUS_TEST_EMAIL,
     [string]$Password = $env:FOCUS_TEST_PASSWORD,
     [string]$DisplayName = "Dev Test",
