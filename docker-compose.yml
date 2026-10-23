@@ -26,7 +26,11 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       ConnectionStrings__FocusDb: "Host=postgres;Port=5432;Database=focus;Username=focus;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
-      Jwt__Key: ${JWT__KEY:?Set JWT__KEY in .env}
+      # Không dùng `:?` cho JWT__KEY: compose nội suy toàn bộ file trước khi lọc
+      # profile, nên biến bắt buộc ở đây sẽ chặn cả lệnh mặc định chỉ dựng
+      # postgres với .env cũ. Thiếu khóa thì container api fail-fast khi khởi
+      # động qua JwtOptions.ValidateOnStart ("Jwt:Key must contain at least 32 bytes.").
+      Jwt__Key: ${JWT__KEY:-}
       Jwt__Issuer: ${JWT__ISSUER:-Focus}
       Jwt__Audience: ${JWT__AUDIENCE:-Focus.App}
       Jwt__AccessMinutes: ${JWT__ACCESSMINUTES:-30}
