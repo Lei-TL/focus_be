@@ -49,6 +49,21 @@ public sealed class SessionEventsApplicationTests
         Assert.Equal(expected, Assert.Single(store.RecordedBatch).IsSuspicious);
     }
 
+    // Ngày cố định cho assertion thuần chuyển đổi offset (không so với Now) nên không hỏng theo thời gian.
+    [Theory]
+    [InlineData(7)]
+    [InlineData(-5)]
+    [InlineData(0)]
+    public void FromRaw_normalises_client_ts_offset_to_utc(int offsetHours)
+    {
+        var withOffset = new DateTimeOffset(2026, 11, 2, 10, 12, 23, TimeSpan.FromHours(offsetHours));
+        var mapped = SessionEventData.FromRaw("Heartbeat", "Device", withOffset, Guid.CreateVersion7());
+        // Npgsql chỉ nhận offset 0 cho timestamptz; offset lạ từng làm 500.
+        Assert.Equal(TimeSpan.Zero, mapped.ClientTs.Offset);
+        // Instant giữ nguyên: DateTimeOffset so sánh theo thời điểm tuyệt đối.
+        Assert.Equal(withOffset, mapped.ClientTs);
+    }
+
     private sealed class FixedClock : TimeProvider
     {
         public static readonly DateTimeOffset Now = DateTimeOffset.Parse("2026-09-22T00:00:00Z");

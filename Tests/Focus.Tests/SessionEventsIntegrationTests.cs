@@ -78,6 +78,60 @@ public sealed class SessionEventsIntegrationTests(PostgresFixture fixture) : ICl
     }
 
     [Fact]
+    public async Task Client_ts_with_non_utc_offset_is_accepted_and_stored_in_utc()
+    {
+        using var client = await AuthenticatedClientAsync();
+        var session = await StartAsync(client);
+        // Client thật (Asia/Ho_Chi_Minh) gửi giờ địa phương kèm offset, không gửi Z.
+        // Mốc lấy từ đồng hồ nên assertion không hỏng theo ngày tháng.
+        var clientEventId = Guid.CreateVersion7();
+        // PostgreSQL timestamptz chỉ giữ microsecond: làm tròn xuống để so khớp instant chính xác.
+        var nowUtc = DateTimeOffset.UtcNow;
+        var clientTs = new DateTimeOffset(nowUtc.Ticks - nowUtc.Ticks % 10, TimeSpan.Zero)
+            .ToOffset(TimeSpan.FromHours(7));
+        var payload = new
+        {
+            events = new[]
+            {
+                new { clientEventId, type = "Heartbeat", source = "Device", clientTs }
+            }
+        };
+        var json = JsonSerializer.Serialize(payload);
+        // Chứng minh đúng lớp lỗi này trên wire: offset +07:00, không phải UTC.
+        Assert.Contains("+07:00", json);
+
+        using (var response = await client.PostAsync($"/sessions/{session}/events",
+            new StringContent(json, Encoding.UTF8, "application/json")))
+        {
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal(1, body.GetProperty("receivedCount").GetInt32());
+            Assert.Equal(1, body.GetProperty("insertedCount").GetInt32());
+            Assert.Equal(0, body.GetProperty("duplicateCount").GetInt32());
+        }
+
+        using var scope = fixture.Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FocusDbContext>();
+        var stored = await db.ActivityEvents.AsNoTracking()
+            .SingleAsync(x => x.ClientEventId == clientEventId);
+        // Cùng một thời điểm tuyệt đối (10:12:23.695+07:00 == 03:12:23.695Z), chỉ khác biểu diễn.
+        Assert.Equal(clientTs.ToUniversalTime(), stored.ClientTs);
+        Assert.Equal(TimeSpan.Zero, stored.ClientTs.Offset);
+        // IsSuspicious tính bằng số học DateTimeOffset nên offset lạ không đổi kết quả.
+        Assert.False(stored.IsSuspicious);
+
+        // Dedupe (session_id, client_event_id) vẫn giữ khi client retry bằng cùng id.
+        using var retry = await client.PostAsync($"/sessions/{session}/events",
+            new StringContent(json, Encoding.UTF8, "application/json"));
+        Assert.Equal(HttpStatusCode.OK, retry.StatusCode);
+        var retryBody = await retry.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(1, retryBody.GetProperty("receivedCount").GetInt32());
+        Assert.Equal(0, retryBody.GetProperty("insertedCount").GetInt32());
+        Assert.Equal(1, retryBody.GetProperty("duplicateCount").GetInt32());
+        Assert.Equal(1, await db.ActivityEvents.CountAsync(x => x.ClientEventId == clientEventId));
+    }
+
+    [Fact]
     public async Task Retry_keeps_first_payload_and_counts_duplicates()
     {
         using var client = await AuthenticatedClientAsync();
