@@ -1,0 +1,4 @@
+Test run for C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\bin\Release\net10.0\Focus.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   237, Skipped:     0, Total:   237, Duration: 2 m 25 s - Focus.Tests.dll (net10.0)

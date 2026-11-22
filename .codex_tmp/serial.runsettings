@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chạy serial để PostgresFixture không khởi động hàng chục container postgres:17
+     cùng lúc (Docker Desktop máy này chỉ 8 GB). File tạm, không commit. -->
+<RunSettings>
+  <xUnit>
+    <MaxParallelThreads>1</MaxParallelThreads>
+    <ParallelizeTestCollections>false</ParallelizeTestCollections>
+    <ParallelizeAssembly>false</ParallelizeAssembly>
+  </xUnit>
+</RunSettings>

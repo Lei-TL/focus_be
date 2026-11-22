@@ -1,0 +1,6 @@
+- 2026-11-02T03:30:40Z start: doc/code orientation done; root cause confirmed at SessionStore.cs:116 (p{i}_cts passes client offset); FromRaw is the only production construction path for SessionEventData.
+- 2026-11-02T03:34:41Z RED captured: integration 1 failed/1 total with ArgumentException 'Cannot write DateTimeOffset with Offset=07:00:00 ... only offset 0 (UTC) is supported'; unit mapper 2 failed/1 passed/3 total.
+- 2026-11-02T03:43:40Z fix applied: FromRaw normalises clientTs.ToUniversalTime() (one boundary).
+- 2026-11-02T03:43:40Z GREEN targeted: 4 passed/0 failed. Baseline pre-fix full suite 3 failed/234 passed/237 total (Release, Debug blocked by WebApis PID 24588).
+- 2026-11-02T03:43:40Z full suite post-fix 237 passed/0 failed/0 skipped; build Release 0 warning 0 error; no focus-test- containers left; TASKS/FE_BE_CONTRACTS.md line added but TASKS/ is git-excluded.
+- 2026-11-02T03:54:12Z committed 8edf70e (3 files, no push). Serial full suite 237/237 green; earlier 54 failures were Docker RAM flake, documented in report 4b.

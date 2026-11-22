@@ -1,0 +1,396 @@
+Test run for C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\bin\Release\net10.0\Focus.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:37.45]     Focus.Tests.WorkItemUpdateIntegrationTests.Update_other_owner_item_returns_404_and_changes_nothing [FAIL]
+[xUnit.net 00:00:37.49]     Focus.Tests.WorkItemUpdateIntegrationTests.Update_rejects_invalid_input(json: "{\"title\":\"T\",\"type\":\"Coding\",\"complexity\"···) [FAIL]
+[xUnit.net 00:00:37.49]     Focus.Tests.WorkItemUpdateIntegrationTests.Update_rejects_invalid_input(json: "{\"type\":\"Coding\",\"complexity\":\"S\"}") [FAIL]
+[xUnit.net 00:00:37.49]     Focus.Tests.WorkItemUpdateIntegrationTests.Update_rejects_invalid_input(json: "{\"title\":\"T\",\"type\":\"Cooking\",\"complexity"···) [FAIL]
+[xUnit.net 00:00:37.49]     Focus.Tests.WorkItemUpdateIntegrationTests.Update_replaces_fields_and_bumps_updatedAt [FAIL]
+[xUnit.net 00:00:37.49]     Focus.Tests.WorkItemUpdateIntegrationTests.Update_requires_authentication [FAIL]
+[xUnit.net 00:00:37.50]     Focus.Tests.WorkItemUpdateIntegrationTests.Update_with_explicit_null_title_returns_400_and_changes_nothing [FAIL]
+[xUnit.net 00:00:37.50]     Focus.Tests.WorkItemUpdateIntegrationTests.Update_clears_nullable_fields_and_allows_past_deadline [FAIL]
+[xUnit.net 00:00:38.89]     Focus.Tests.WorkItemMigrationUpgradeTests.Upgrade_from_m1_with_user_and_refresh_token_preserves_data [FAIL]
+  Failed Focus.Tests.WorkItemUpdateIntegrationTests.Update_other_owner_item_returns_404_and_changes_nothing [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.WorkItemUpdateIntegrationTests.Update_rejects_invalid_input(json: "{\"title\":\"T\",\"type\":\"Coding\",\"complexity\"···) [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.WorkItemUpdateIntegrationTests.Update_rejects_invalid_input(json: "{\"type\":\"Coding\",\"complexity\":\"S\"}") [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.WorkItemUpdateIntegrationTests.Update_rejects_invalid_input(json: "{\"title\":\"T\",\"type\":\"Cooking\",\"complexity"···) [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.WorkItemUpdateIntegrationTests.Update_replaces_fields_and_bumps_updatedAt [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.WorkItemUpdateIntegrationTests.Update_requires_authentication [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.WorkItemUpdateIntegrationTests.Update_with_explicit_null_title_returns_400_and_changes_nothing [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.WorkItemUpdateIntegrationTests.Update_clears_nullable_fields_and_allows_past_deadline [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.WorkItemMigrationUpgradeTests.Upgrade_from_m1_with_user_and_refresh_token_preserves_data [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+[xUnit.net 00:00:42.50]     Focus.Tests.SessionEventsIntegrationTests.Invalid_batch_returns_400(name: "null events", json: "{\"events\":null}") [FAIL]
+[xUnit.net 00:00:42.50]     Focus.Tests.SessionEventsIntegrationTests.Invalid_batch_returns_400(name: "null element", json: "{\"events\":[null]}") [FAIL]
+[xUnit.net 00:00:42.50]     Focus.Tests.SessionEventsIntegrationTests.Invalid_batch_returns_400(name: "bad type", json: "{\"events\":[{\"clientEventId\":\"11111111-1111-11"···) [FAIL]
+[xUnit.net 00:00:42.50]     Focus.Tests.SessionEventsIntegrationTests.Invalid_batch_returns_400(name: "empty guid", json: "{\"events\":[{\"clientEventId\":\"00000000-0000-00"···) [FAIL]
+[xUnit.net 00:00:42.50]     Focus.Tests.SessionEventsIntegrationTests.Invalid_batch_returns_400(name: "bad timestamp", json: "{\"events\":[{\"clientEventId\":\"11111111-1111-11"···) [FAIL]
+[xUnit.net 00:00:42.50]     Focus.Tests.SessionEventsIntegrationTests.Invalid_batch_returns_400(name: "bad source", json: "{\"events\":[{\"clientEventId\":\"11111111-1111-11"···) [FAIL]
+[xUnit.net 00:00:42.50]     Focus.Tests.SessionEventsIntegrationTests.Invalid_batch_returns_400(name: "empty batch", json: "{\"events\":[]}") [FAIL]
+[xUnit.net 00:00:42.50]     Focus.Tests.SessionEventsIntegrationTests.Suspicious_flags_beyond_300_seconds [FAIL]
+[xUnit.net 00:00:42.51]     Focus.Tests.SessionEventsIntegrationTests.Mixed_valid_invalid_batch_writes_nothing [FAIL]
+  Failed Focus.Tests.SessionEventsIntegrationTests.Invalid_batch_returns_400(name: "null events", json: "{\"events\":null}") [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionEventsIntegrationTests.Invalid_batch_returns_400(name: "null element", json: "{\"events\":[null]}") [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionEventsIntegrationTests.Invalid_batch_returns_400(name: "bad type", json: "{\"events\":[{\"clientEventId\":\"11111111-1111-11"···) [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionEventsIntegrationTests.Invalid_batch_returns_400(name: "empty guid", json: "{\"events\":[{\"clientEventId\":\"00000000-0000-00"···) [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionEventsIntegrationTests.Invalid_batch_returns_400(name: "bad timestamp", json: "{\"events\":[{\"clientEventId\":\"11111111-1111-11"···) [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionEventsIntegrationTests.Invalid_batch_returns_400(name: "bad source", json: "{\"events\":[{\"clientEventId\":\"11111111-1111-11"···) [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionEventsIntegrationTests.Invalid_batch_returns_400(name: "empty batch", json: "{\"events\":[]}") [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionEventsIntegrationTests.Suspicious_flags_beyond_300_seconds [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionEventsIntegrationTests.Mixed_valid_invalid_batch_writes_nothing [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+[xUnit.net 00:00:42.51]     Focus.Tests.SessionEventsIntegrationTests.Events_require_authentication [FAIL]
+[xUnit.net 00:00:42.51]     Focus.Tests.SessionEventsIntegrationTests.Events_on_closed_session_return_409 [FAIL]
+[xUnit.net 00:00:42.51]     Focus.Tests.SessionEventsIntegrationTests.Client_ts_with_non_utc_offset_is_accepted_and_stored_in_utc [FAIL]
+[xUnit.net 00:00:42.51]     Focus.Tests.SessionEventsIntegrationTests.Events_foreign_session_returns_404 [FAIL]
+[xUnit.net 00:00:42.51]     Focus.Tests.SessionEventsIntegrationTests.Batch_records_counts_and_server_timestamps [FAIL]
+[xUnit.net 00:00:42.51]     Focus.Tests.SessionEventsIntegrationTests.Batch_over_200_returns_400 [FAIL]
+[xUnit.net 00:00:42.52]     Focus.Tests.SessionEventsIntegrationTests.Concurrent_duplicate_batches_store_single_row [FAIL]
+[xUnit.net 00:00:42.52]     Focus.Tests.SessionEventsIntegrationTests.Retry_keeps_first_payload_and_counts_duplicates [FAIL]
+[xUnit.net 00:00:43.04]     Focus.Tests.WorkItemStatusIntegrationTests.Status_other_owner_item_returns_404_and_changes_nothing [FAIL]
+  Failed Focus.Tests.SessionEventsIntegrationTests.Events_require_authentication [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionEventsIntegrationTests.Events_on_closed_session_return_409 [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionEventsIntegrationTests.Client_ts_with_non_utc_offset_is_accepted_and_stored_in_utc [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionEventsIntegrationTests.Events_foreign_session_returns_404 [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionEventsIntegrationTests.Batch_records_counts_and_server_timestamps [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionEventsIntegrationTests.Batch_over_200_returns_400 [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionEventsIntegrationTests.Concurrent_duplicate_batches_store_single_row [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionEventsIntegrationTests.Retry_keeps_first_payload_and_counts_duplicates [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.WorkItemStatusIntegrationTests.Status_other_owner_item_returns_404_and_changes_nothing [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+[xUnit.net 00:00:43.05]     Focus.Tests.WorkItemStatusIntegrationTests.Status_requires_authentication [FAIL]
+[xUnit.net 00:00:43.05]     Focus.Tests.WorkItemStatusIntegrationTests.Status_cycle_sets_keeps_and_clears_closedAt [FAIL]
+[xUnit.net 00:00:43.05]     Focus.Tests.WorkItemStatusIntegrationTests.Status_rejects_invalid_input(json: "{}") [FAIL]
+[xUnit.net 00:00:43.05]     Focus.Tests.WorkItemStatusIntegrationTests.Status_rejects_invalid_input(json: "{\"status\":\"Bogus\"}") [FAIL]
+[xUnit.net 00:00:43.21]     Focus.Tests.SessionStartIntegrationTests.Start_returns_201_with_stored_server_time [FAIL]
+[xUnit.net 00:00:43.21]     Focus.Tests.SessionStartIntegrationTests.Start_rejects_out_of_bounds_planned(planned: 899) [FAIL]
+[xUnit.net 00:00:43.21]     Focus.Tests.SessionStartIntegrationTests.Start_rejects_out_of_bounds_planned(planned: 5401) [FAIL]
+[xUnit.net 00:00:43.22]     Focus.Tests.SessionStartIntegrationTests.Second_start_returns_409_with_current_session_id [FAIL]
+[xUnit.net 00:00:43.22]     Focus.Tests.SessionStartIntegrationTests.Start_without_planned_uses_user_default_in_minutes [FAIL]
+  Failed Focus.Tests.WorkItemStatusIntegrationTests.Status_requires_authentication [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.WorkItemStatusIntegrationTests.Status_cycle_sets_keeps_and_clears_closedAt [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.WorkItemStatusIntegrationTests.Status_rejects_invalid_input(json: "{}") [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.WorkItemStatusIntegrationTests.Status_rejects_invalid_input(json: "{\"status\":\"Bogus\"}") [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionStartIntegrationTests.Start_returns_201_with_stored_server_time [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionStartIntegrationTests.Start_rejects_out_of_bounds_planned(planned: 899) [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionStartIntegrationTests.Start_rejects_out_of_bounds_planned(planned: 5401) [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionStartIntegrationTests.Second_start_returns_409_with_current_session_id [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionStartIntegrationTests.Start_without_planned_uses_user_default_in_minutes [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+[xUnit.net 00:00:43.22]     Focus.Tests.SessionStartIntegrationTests.Concurrent_starts_allow_exactly_one_active_session [FAIL]
+[xUnit.net 00:00:43.22]     Focus.Tests.SessionStartIntegrationTests.Delete_item_with_session_returns_409_and_keeps_links [FAIL]
+[xUnit.net 00:00:43.22]     Focus.Tests.SessionStartIntegrationTests.Start_requires_authentication [FAIL]
+[xUnit.net 00:00:43.22]     Focus.Tests.SessionStartIntegrationTests.Start_rejects_missing_foreign_and_closed_items [FAIL]
+[xUnit.net 00:00:43.22]     Focus.Tests.SessionStartIntegrationTests.Start_delete_race_has_no_500_or_dangling_state [FAIL]
+  Failed Focus.Tests.SessionStartIntegrationTests.Concurrent_starts_allow_exactly_one_active_session [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionStartIntegrationTests.Delete_item_with_session_returns_409_and_keeps_links [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionStartIntegrationTests.Start_requires_authentication [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionStartIntegrationTests.Start_rejects_missing_foreign_and_closed_items [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionStartIntegrationTests.Start_delete_race_has_no_500_or_dangling_state [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+[xUnit.net 00:00:45.39]     Focus.Tests.SessionMigrationUpgradeTests.Upgrade_from_m2_with_data_preserves_everything [FAIL]
+[xUnit.net 00:00:45.93]     Focus.Tests.SessionCurrentIntegrationTests.Current_never_returns_another_users_active_session [FAIL]
+[xUnit.net 00:00:45.93]     Focus.Tests.SessionCurrentIntegrationTests.Current_returns_204_without_body_when_no_active_session [FAIL]
+[xUnit.net 00:00:45.93]     Focus.Tests.SessionCurrentIntegrationTests.Current_returns_204_for_closed_session [FAIL]
+[xUnit.net 00:00:45.93]     Focus.Tests.SessionCurrentIntegrationTests.Concurrent_get_and_end_stay_consistent [FAIL]
+[xUnit.net 00:00:45.93]     Focus.Tests.SessionCurrentIntegrationTests.Current_returns_active_snapshot_without_leaking_extra_fields [FAIL]
+[xUnit.net 00:00:45.93]     Focus.Tests.SessionCurrentIntegrationTests.Current_reads_expired_active_without_mutating_state [FAIL]
+[xUnit.net 00:00:45.93]     Focus.Tests.SessionCurrentIntegrationTests.Current_requires_authentication [FAIL]
+  Failed Focus.Tests.SessionMigrationUpgradeTests.Upgrade_from_m2_with_data_preserves_everything [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionCurrentIntegrationTests.Current_never_returns_another_users_active_session [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionCurrentIntegrationTests.Current_returns_204_without_body_when_no_active_session [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionCurrentIntegrationTests.Current_returns_204_for_closed_session [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionCurrentIntegrationTests.Concurrent_get_and_end_stay_consistent [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionCurrentIntegrationTests.Current_returns_active_snapshot_without_leaking_extra_fields [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionCurrentIntegrationTests.Current_reads_expired_active_without_mutating_state [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionCurrentIntegrationTests.Current_requires_authentication [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+[xUnit.net 00:00:47.59]     Focus.Tests.SessionTimeoutIntegrationTests.Scan_processes_at_most_batch_size_per_run [FAIL]
+[xUnit.net 00:00:47.59]     Focus.Tests.SessionTimeoutIntegrationTests.Scan_recovers_after_a_database_error [FAIL]
+[xUnit.net 00:00:47.59]     Focus.Tests.SessionTimeoutIntegrationTests.Two_scans_on_same_session_close_it_once [FAIL]
+[xUnit.net 00:00:47.59]     Focus.Tests.SessionTimeoutIntegrationTests.Scan_does_not_touch_sessions_already_closed [FAIL]
+[xUnit.net 00:00:47.59]     Focus.Tests.SessionTimeoutIntegrationTests.Fixture_does_not_host_session_timeout_worker [FAIL]
+[xUnit.net 00:00:47.59]     Focus.Tests.SessionTimeoutIntegrationTests.Scan_closes_only_sessions_past_policy_instant_with_policy_timestamp [FAIL]
+[xUnit.net 00:00:47.59]     Focus.Tests.SessionTimeoutIntegrationTests.Scan_and_manual_end_on_same_session_never_overwrite [FAIL]
+  Failed Focus.Tests.SessionTimeoutIntegrationTests.Scan_processes_at_most_batch_size_per_run [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionTimeoutIntegrationTests.Scan_recovers_after_a_database_error [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionTimeoutIntegrationTests.Two_scans_on_same_session_close_it_once [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionTimeoutIntegrationTests.Scan_does_not_touch_sessions_already_closed [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionTimeoutIntegrationTests.Fixture_does_not_host_session_timeout_worker [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionTimeoutIntegrationTests.Scan_closes_only_sessions_past_policy_instant_with_policy_timestamp [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+  Failed Focus.Tests.SessionTimeoutIntegrationTests.Scan_and_manual_end_on_same_session_never_overwrite [1 ms]
+  Error Message:
+   System.InvalidOperationException : Isolated PostgreSQL did not become ready.
+  Stack Trace:
+     at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 46
+   at Focus.Tests.PostgresFixture.InitializeAsync() in C:\Users\pc\OneDrive\Desktop\W\Personal\Projects\Focus_Be\Tests\Focus.Tests\PostgresFixture.cs:line 51
+
+Failed!  - Failed:    56, Passed:    86, Skipped:     0, Total:   142, Duration: 31 s - Focus.Tests.dll (net10.0)
