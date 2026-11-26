@@ -32,7 +32,10 @@ public sealed class SessionApplicationService(ISessionStore store, TimeProvider 
         var active = snapshot.Status == Domain.Enums.SessionStatus.Active;
         return new SessionRead(snapshot.SessionId, snapshot.WorkItemId, snapshot.Status.ToString(),
             snapshot.ServerStartTime, active ? null : snapshot.ServerEndTime,
-            snapshot.PlannedSeconds, active ? null : snapshot.GrossSeconds);
+            snapshot.PlannedSeconds, active ? null : snapshot.GrossSeconds,
+            active ? null : snapshot.EffectiveSeconds, active ? null : snapshot.QualityScore,
+            active ? null : snapshot.GrowthDelta, snapshot.CreditedSeconds,
+            snapshot.ScoringStatus.ToString(), ScoreFlagNames.From(snapshot.ScoringFlags));
     }
 
     public async Task<(RecordEventsOutcome Outcome, RecordedEvents? Counts)> RecordEventsAsync(

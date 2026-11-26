@@ -32,6 +32,22 @@ public sealed class SessionOpenApiTests
     ];
 
     [Fact]
+    public async Task Scoring_response_schema_exposes_supported_statuses_and_flags()
+    {
+        await using var app = BuildApp("Development");
+        using var document = JsonDocument.Parse(await GenerateNormalizedAsync(app));
+        var schemas = document.RootElement.GetProperty("components").GetProperty("schemas");
+        foreach (var name in new[] { "SessionRead", "EndedSessionDetail" })
+        {
+            var props = schemas.GetProperty(name).GetProperty("properties");
+            var statuses = props.GetProperty("scoringStatus").GetProperty("enum").EnumerateArray().Select(x => x.GetString()).ToArray();
+            Assert.Equal(new[] { "NotScored", "Scored" }, statuses);
+            var flags = props.GetProperty("scoringFlags").GetProperty("items").GetProperty("enum").EnumerateArray().Select(x => x.GetString()).ToArray();
+            Assert.Equal(new[] { "MissingHeartbeat", "IncompleteHeartbeat", "OutOfRangeEvent", "AmbiguousEventOrder", "SuspiciousTimestamp" }, flags);
+        }
+    }
+
+    [Fact]
     public async Task Committed_schema_matches_in_memory_generation()
     {
         await using var app = BuildApp("Development");

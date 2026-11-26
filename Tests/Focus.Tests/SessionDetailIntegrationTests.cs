@@ -40,10 +40,13 @@ public sealed class SessionDetailIntegrationTests(PostgresFixture fixture) : ICl
         Assert.Equal(JsonValueKind.Null, body.GetProperty("serverEndTime").ValueKind);
         Assert.Equal(JsonValueKind.Null, body.GetProperty("grossSeconds").ValueKind);
         Assert.Equal(TimeSpan.Zero, body.GetProperty("serverStartTime").GetDateTimeOffset().Offset);
-        // Không lộ userId/token/events: đúng 7 field contract.
+        // Không lộ userId/token/events; scoring chưa được tính khi Active.
+        Assert.Equal(JsonValueKind.Null, body.GetProperty("effectiveSeconds").ValueKind);
+        Assert.Equal("NotScored", body.GetProperty("scoringStatus").GetString());
         Assert.Equal(
             new HashSet<string> { "sessionId", "workItemId", "status", "serverStartTime",
-                "serverEndTime", "plannedSeconds", "grossSeconds" },
+                "serverEndTime", "plannedSeconds", "grossSeconds", "effectiveSeconds", "qualityScore",
+                "growthDelta", "creditedSeconds", "scoringStatus", "scoringFlags" },
             body.EnumerateObject().Select(p => p.Name).ToHashSet());
     }
 

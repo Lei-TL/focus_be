@@ -12,6 +12,7 @@ using Infrastructure.SessionModule.Persistence;
 using Infrastructure.SessionModule.BackgroundServices;
 using Infrastructure.ScoringModule;
 using Application.ScoringModule.Abstractions;
+using Application.ScoringModule.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -57,6 +58,8 @@ public static class DependencyInjection
     public static IServiceCollection AddSessionInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddScoped<ISessionStore, SessionStore>();
+        services.AddSingleton<SessionTimeoutCursor>();
+        services.AddScoped<IScoringService, ScoringService>();
         services.AddSingleton<IScoringConfigProvider, ScoringConfigProvider>();
         var timeout = new SessionTimeoutWorkerOptions();
         configuration.GetSection("SessionTimeout").Bind(timeout);

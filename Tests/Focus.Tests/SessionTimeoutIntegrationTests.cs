@@ -18,6 +18,7 @@ namespace Focus.Tests;
 [Trait("Category", "Integration")]
 public sealed class SessionTimeoutIntegrationTests(PostgresFixture fixture) : IClassFixture<PostgresFixture>
 {
+    private readonly SessionTimeoutCursor timeoutCursor = new();
     private const string Password = "Test-Password-123456";
     private const int PlannedSeconds = 900;
     // D4: mốc chính sách = StartedAtServer + PlannedSeconds + 7200 giây.
@@ -170,7 +171,7 @@ public sealed class SessionTimeoutIntegrationTests(PostgresFixture fixture) : IC
 
         try
         {
-            await Assert.ThrowsAnyAsync<Exception>(() => ScanWithNewScopeAsync(scanAt));
+            Assert.Equal(0, await ScanWithNewScopeAsync(scanAt));
             Assert.Equal(SessionStatus.Active, await StatusAsync(sessionId));
         }
         finally
@@ -188,13 +189,85 @@ public sealed class SessionTimeoutIntegrationTests(PostgresFixture fixture) : IC
         Assert.Equal(SessionStatus.Cancelled, await StatusAsync(sessionId));
     }
 
+    [Fact]
+    public async Task Failed_candidate_does_not_starve_later_candidate_and_is_retried()
+    {
+        using var first = await AuthenticatedClientAsync();
+        using var second = await AuthenticatedClientAsync();
+        using var third = await AuthenticatedClientAsync();
+        var (badId, badOwner) = await StartExpiredCandidateAsync(first);
+        var (badId2, badOwner2) = await StartExpiredCandidateAsync(second);
+        var (goodId, _) = await StartExpiredCandidateAsync(third);
+        using (var scope = fixture.Factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<FocusDbContext>();
+            var bad = await db.Sessions.SingleAsync(x => x.Id == badId);
+            bad.StartedAtServer = Baseline.AddSeconds(-2);
+            (await db.Sessions.SingleAsync(x => x.Id == badId2)).StartedAtServer = Baseline.AddSeconds(-1);
+            var user = await db.Users.SingleAsync(x => x.Id == badOwner);
+            user.TimeZoneId = "No/Such_Zone";
+            (await db.Users.SingleAsync(x => x.Id == badOwner2)).TimeZoneId = "No/Such_Zone";
+            await db.SaveChangesAsync();
+        }
+        Assert.Equal(0, await CloseWithNewScopeAsync(PolicyEnd.AddSeconds(5), batchSize: 1));
+        Assert.Equal(SessionStatus.Active, await StatusAsync(badId));
+        Assert.Equal(SessionStatus.Active, await StatusAsync(badId2));
+        Assert.Equal(SessionStatus.Active, await StatusAsync(goodId));
+        Assert.Equal(0, await CloseWithNewScopeAsync(PolicyEnd.AddSeconds(5), batchSize: 1));
+        Assert.Equal(SessionStatus.Active, await StatusAsync(goodId));
+        Assert.Equal(1, await CloseWithNewScopeAsync(PolicyEnd.AddSeconds(5), batchSize: 1));
+        Assert.Equal(SessionStatus.Cancelled, await StatusAsync(goodId));
+        using (var scope = fixture.Factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<FocusDbContext>();
+            (await db.Users.SingleAsync(x => x.Id == badOwner)).TimeZoneId = "Asia/Ho_Chi_Minh";
+            (await db.Users.SingleAsync(x => x.Id == badOwner2)).TimeZoneId = "Asia/Ho_Chi_Minh";
+            await db.SaveChangesAsync();
+        }
+        Assert.Equal(1, await CloseWithNewScopeAsync(PolicyEnd.AddSeconds(5), batchSize: 1));
+        Assert.Equal(SessionStatus.Cancelled, await StatusAsync(badId));
+        Assert.Equal(1, await CloseWithNewScopeAsync(PolicyEnd.AddSeconds(5), batchSize: 1));
+        Assert.Equal(SessionStatus.Cancelled, await StatusAsync(badId2));
+    }
+
+    [Fact]
+    public async Task Locked_owner_does_not_block_other_users_and_is_retried_next_cycle()
+    {
+        using var first = await AuthenticatedClientAsync();
+        using var second = await AuthenticatedClientAsync();
+        var (lockedId, lockedOwner) = await StartExpiredCandidateAsync(first);
+        var (goodId, _) = await StartExpiredCandidateAsync(second);
+        using var scope = fixture.Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FocusDbContext>();
+        (await db.Sessions.SingleAsync(x => x.Id == lockedId)).StartedAtServer = Baseline.AddSeconds(-1);
+        await db.SaveChangesAsync();
+        await using var tx = await db.Database.BeginTransactionAsync();
+        await db.Database.ExecuteSqlInterpolatedAsync($"SELECT 1 FROM users WHERE id = {lockedOwner} FOR UPDATE");
+        Task<int>? firstScan = null;
+        try
+        {
+            firstScan = CloseWithNewScopeAsync(PolicyEnd.AddSeconds(5), 1);
+            Assert.Equal(0, await firstScan.WaitAsync(TimeSpan.FromSeconds(3)));
+            Assert.Equal(1, await CloseWithNewScopeAsync(PolicyEnd.AddSeconds(5), 1).WaitAsync(TimeSpan.FromSeconds(3)));
+            Assert.Equal(SessionStatus.Active, await StatusAsync(lockedId));
+            Assert.Equal(SessionStatus.Cancelled, await StatusAsync(goodId));
+        }
+        finally
+        {
+            await tx.RollbackAsync();
+            if (firstScan is not null) await firstScan.WaitAsync(TimeSpan.FromSeconds(10));
+        }
+        Assert.Equal(1, await CloseWithNewScopeAsync(PolicyEnd.AddSeconds(5), 1));
+        Assert.Equal(SessionStatus.Cancelled, await StatusAsync(lockedId));
+    }
+
     private async Task<int> ScanAsync(DateTimeOffset now) => await ScanWithNewScopeAsync(now);
 
     private async Task<int> ScanWithNewScopeAsync(DateTimeOffset now)
     {
         using var scope = fixture.Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<FocusDbContext>();
-        var scanner = new SessionTimeoutService(new SessionStore(db), new FixedClock(now));
+        var scanner = new SessionTimeoutService(new SessionStore(db, cursor: timeoutCursor), new FixedClock(now));
         return await scanner.ScanOnceAsync(default);
     }
 
@@ -202,7 +275,7 @@ public sealed class SessionTimeoutIntegrationTests(PostgresFixture fixture) : IC
     {
         using var scope = fixture.Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<FocusDbContext>();
-        return await new SessionStore(db).CloseExpiredActiveSessionsAsync(now, batchSize, default);
+        return await new SessionStore(db, cursor: timeoutCursor).CloseExpiredActiveSessionsAsync(now, batchSize, default);
     }
 
     private async Task<Session> RowAsync(Guid sessionId)

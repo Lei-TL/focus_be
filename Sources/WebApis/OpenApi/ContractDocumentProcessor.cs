@@ -38,6 +38,9 @@ public sealed class ContractDocumentProcessor : IDocumentProcessor
                 ApplyEnum(propertySchema, Enum.GetNames(enumType));
             else if (schemaName == "EndSessionRequest" && propertyName == "reason")
                 ApplyEnum(propertySchema, OpenApiContract.EndReasonValues());
+            else if (schemaName is "SessionRead" or "EndedSessionDetail" && propertyName == "scoringFlags")
+                ApplyEnum(propertySchema.Item ?? throw new InvalidOperationException("Scoring flags must be an array."), Enum.GetNames<Domain.Enums.ScoringFlags>()
+                    .Where(name => name != nameof(Domain.Enums.ScoringFlags.None)).ToArray());
 
             if (OpenApiContract.ArrayBounds.TryGetValue((schemaName, propertyName), out var bounds))
             {

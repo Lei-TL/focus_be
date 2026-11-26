@@ -181,13 +181,50 @@
       "EndedSessionDetail": {
         "additionalProperties": false,
         "properties": {
+          "creditedSeconds": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "effectiveSeconds": {
+            "format": "int32",
+            "type": "integer"
+          },
           "grossSeconds": {
             "format": "int32",
             "type": "integer"
           },
+          "growthDelta": {
+            "format": "double",
+            "type": "number"
+          },
           "plannedSeconds": {
             "format": "int32",
             "type": "integer"
+          },
+          "qualityScore": {
+            "format": "double",
+            "type": "number"
+          },
+          "scoringFlags": {
+            "items": {
+              "enum": [
+                "MissingHeartbeat",
+                "IncompleteHeartbeat",
+                "OutOfRangeEvent",
+                "AmbiguousEventOrder",
+                "SuspiciousTimestamp"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scoringStatus": {
+            "enum": [
+              "NotScored",
+              "Scored"
+            ],
+            "type": "string"
           },
           "serverEndTime": {
             "format": "date-time",
@@ -221,7 +258,13 @@
           "serverStartTime",
           "serverEndTime",
           "plannedSeconds",
-          "grossSeconds"
+          "grossSeconds",
+          "effectiveSeconds",
+          "qualityScore",
+          "growthDelta",
+          "creditedSeconds",
+          "scoringStatus",
+          "scoringFlags"
         ],
         "type": "object"
       },
@@ -524,14 +567,54 @@
       "SessionRead": {
         "additionalProperties": false,
         "properties": {
+          "creditedSeconds": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "effectiveSeconds": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
           "grossSeconds": {
             "format": "int32",
             "nullable": true,
             "type": "integer"
           },
+          "growthDelta": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
           "plannedSeconds": {
             "format": "int32",
             "type": "integer"
+          },
+          "qualityScore": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "scoringFlags": {
+            "items": {
+              "enum": [
+                "MissingHeartbeat",
+                "IncompleteHeartbeat",
+                "OutOfRangeEvent",
+                "AmbiguousEventOrder",
+                "SuspiciousTimestamp"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scoringStatus": {
+            "enum": [
+              "NotScored",
+              "Scored"
+            ],
+            "type": "string"
           },
           "serverEndTime": {
             "format": "date-time",
@@ -566,7 +649,13 @@
           "serverStartTime",
           "serverEndTime",
           "plannedSeconds",
-          "grossSeconds"
+          "grossSeconds",
+          "effectiveSeconds",
+          "qualityScore",
+          "growthDelta",
+          "creditedSeconds",
+          "scoringStatus",
+          "scoringFlags"
         ],
         "type": "object"
       },

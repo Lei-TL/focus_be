@@ -1,6 +1,11 @@
 using Application.SessionModule.Abstractions;
 using Application.SessionModule.Contracts;
 using Application.SessionModule.Services;
+using Application.ScoringModule.Abstractions;
+using Application.ScoringModule.Contracts;
+using Application.ScoringModule.Services;
+using Infrastructure.ScoringModule;
+using Microsoft.Extensions.Logging;
 using Domain.Entities.SessionModule;
 using Domain.Enums;
 using Infrastructure.Persistence;
@@ -9,8 +14,11 @@ using Npgsql;
 using System.Text;
 namespace Infrastructure.SessionModule.Persistence;
 
-public sealed class SessionStore(FocusDbContext db) : ISessionStore
+public sealed class SessionStore(FocusDbContext db, IScoringConfigProvider? configProvider = null,
+    IScoringService? scorer = null, ILogger<SessionStore>? logger = null,
+    SessionTimeoutCursor? cursor = null) : ISessionStore
 {
+    private readonly SessionTimeoutCursor timeoutCursor = cursor ?? new();
     public async Task<int?> GetDefaultSessionMinutesAsync(Guid ownerId, CancellationToken ct) =>
         await db.Users.AsNoTracking().Where(x => x.Id == ownerId)
             .Select(x => (int?)x.DefaultSessionMinutes).SingleOrDefaultAsync(ct);
@@ -32,7 +40,8 @@ public sealed class SessionStore(FocusDbContext db) : ISessionStore
         await db.Sessions.AsNoTracking()
             .Where(x => x.Id == sessionId && x.UserId == ownerId)
             .Select(x => new SessionReadSnapshot(x.Id, x.WorkItemId, x.Status, x.StartedAtServer,
-                x.EndedAtServer, x.PlannedSeconds, x.GrossSeconds))
+                x.EndedAtServer, x.PlannedSeconds, x.GrossSeconds, x.EffectiveSeconds,
+                x.QualityScore, x.GrowthDelta, x.CreditedSeconds, x.ScoringStatus, x.ScoringFlags))
             .SingleOrDefaultAsync(ct);
 
     public async Task<(StartSessionOutcome Outcome, Session? Session, Guid ActiveSessionId)> TryStartAsync(
@@ -132,12 +141,15 @@ public sealed class SessionStore(FocusDbContext db) : ISessionStore
         // Cùng khóa row session với events/task 04: end/events đồng thời có thứ tự
         // tuần tự, chốt một lần, retry trả bản đã lưu.
         await using var tx = await db.Database.BeginTransactionAsync(ct);
+        var owner = await db.Users.FromSql($"SELECT * FROM users WHERE id = {ownerId} FOR UPDATE")
+            .SingleOrDefaultAsync(ct);
+        if (owner is null) return (EndSessionOutcome.SessionNotFound, null);
         var session = await db.Sessions
             .FromSql($"SELECT * FROM sessions WHERE id = {sessionId} AND user_id = {ownerId} FOR UPDATE")
             .SingleOrDefaultAsync(ct);
         if (session is null) return (EndSessionOutcome.SessionNotFound, null);
         if (session.Status != SessionStatus.Active) return (EndSessionOutcome.AlreadyClosed, session);
-        Close(session, status, clock.GetUtcNow());
+        await ScoreAndCloseAsync(session, owner.TimeZoneId, status, clock.GetUtcNow(), ct);
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         // F01: trả giá trị thực đã lưu (reload), không trả entity đang tracking —
@@ -149,27 +161,110 @@ public sealed class SessionStore(FocusDbContext db) : ISessionStore
     public async Task<int> CloseExpiredActiveSessionsAsync(DateTimeOffset now, int batchSize,
         CancellationToken ct)
     {
-        // D5: quét trang Active quá mốc now > StartedAtServer + PlannedSeconds + 7200 giây,
-        // tối đa batchSize, khóa SKIP LOCKED để worker/process khác không giẫm lên nhau.
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
-        var expired = await db.Sessions
-            .FromSql($"""
-                SELECT * FROM sessions
-                WHERE status = {(int)SessionStatus.Active}
-                  AND started_at_server + make_interval(secs => planned_seconds + {SessionTimeoutPolicy.GraceSeconds}) < {now}
-                ORDER BY started_at_server
-                LIMIT {batchSize}
-                FOR UPDATE SKIP LOCKED
-                """)
+        // A host-wide cursor bounds attempts per scan and rotates past failures.
+        if (batchSize <= 0) return 0;
+        await timeoutCursor.Gate.WaitAsync(ct);
+        try
+        {
+        var closed = 0;
+        var lastStart = timeoutCursor.LastStart;
+        var lastId = timeoutCursor.LastId;
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            var page = lastStart is null
+                ? await db.Sessions.FromSql($"""
+                    SELECT * FROM sessions WHERE status = {(int)SessionStatus.Active}
+                      AND started_at_server + make_interval(secs => planned_seconds + {SessionTimeoutPolicy.GraceSeconds}) < {now}
+                    ORDER BY started_at_server, id LIMIT {batchSize}
+                    """).AsNoTracking().ToListAsync(ct)
+                : await db.Sessions.FromSql($"""
+                    SELECT * FROM sessions WHERE status = {(int)SessionStatus.Active}
+                      AND started_at_server + make_interval(secs => planned_seconds + {SessionTimeoutPolicy.GraceSeconds}) < {now}
+                      AND (started_at_server, id) > ({lastStart.Value}, {lastId})
+                    ORDER BY started_at_server, id LIMIT {batchSize}
+                    """).AsNoTracking().ToListAsync(ct);
+            if (page.Count == 0)
+            {
+                timeoutCursor.LastStart = null;
+                timeoutCursor.LastId = Guid.Empty;
+                if (lastStart is null) break;
+                lastStart = null;
+                lastId = Guid.Empty;
+                continue;
+            }
+            foreach (var candidate in page)
+            {
+                ct.ThrowIfCancellationRequested();
+                timeoutCursor.LastStart = candidate.StartedAtServer;
+                timeoutCursor.LastId = candidate.Id;
+                try
+                {
+                    await using var tx = await db.Database.BeginTransactionAsync(ct);
+                    var owner = await db.Users.FromSql($"SELECT * FROM users WHERE id = {candidate.UserId} FOR UPDATE SKIP LOCKED")
+                        .SingleOrDefaultAsync(ct);
+                    if (owner is null) continue;
+                    var session = await db.Sessions.FromSql($"SELECT * FROM sessions WHERE id = {candidate.Id} FOR UPDATE SKIP LOCKED")
+                        .SingleOrDefaultAsync(ct);
+                    if (session is null || session.Status != SessionStatus.Active ||
+                        SessionTimeoutPolicy.PolicyEnd(session.StartedAtServer, session.PlannedSeconds) >= now)
+                        continue;
+                    await ScoreAndCloseAsync(session, owner.TimeZoneId, SessionStatus.Cancelled,
+                        SessionTimeoutPolicy.PolicyEnd(session.StartedAtServer, session.PlannedSeconds), ct);
+                    await db.SaveChangesAsync(ct);
+                    await tx.CommitAsync(ct);
+                    closed++;
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+                catch (Exception ex)
+                {
+                    // Do not log event payload, account identifiers or exception details.
+                    logger?.LogWarning("Could not score a timed-out session ({ErrorType}); retrying on a later scan.", ex.GetType().Name);
+                }
+                finally { db.ChangeTracker.Clear(); }
+            }
+            break;
+        }
+        return closed;
+        }
+        finally { timeoutCursor.Gate.Release(); }
+    }
+
+    private async Task ScoreAndCloseAsync(Session session, string timeZoneId, SessionStatus status,
+        DateTimeOffset end, CancellationToken ct)
+    {
+        var workItem = await db.WorkItems.FromSql($"SELECT * FROM work_items WHERE id = {session.WorkItemId} FOR UPDATE")
+            .SingleAsync(ct);
+        ScoringConfig config;
+        if (configProvider is not null) config = await configProvider.GetAsync(ct);
+        else
+        {
+            var entries = await db.ConfigEntries.AsNoTracking().ToDictionaryAsync(x => x.Key, ct);
+            foreach (var expected in ScoringConfigDefaults.Entries)
+                if (!entries.TryGetValue(expected.Key, out var entry) || entry.ValueType != expected.ValueType)
+                    throw new InvalidOperationException($"Invalid scoring configuration type: {expected.Key}");
+            config = ScoringConfigParser.Parse(entries.ToDictionary(x => x.Key, x => x.Value.Value));
+        }
+        Close(session, status, end);
+        var timeZone = TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
+        var localDate = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(session.EndedAtServer!.Value, timeZone).DateTime);
+        var events = await db.ActivityEvents.AsNoTracking().Where(e => e.SessionId == session.Id)
+            .Select(e => new ScoringEvent(e.ClientTs, e.ServerTs, e.ClientEventId, e.Type, e.IsSuspicious))
             .ToListAsync(ct);
-        foreach (var session in expired)
-            // D4: chốt theo mốc chính sách, không theo lúc worker tỉnh lại; cùng primitive
-            // SessionTiming.Finish với end thủ công (floor elapsed, clamp Int32).
-            Close(session, SessionStatus.Cancelled,
-                SessionTimeoutPolicy.PolicyEnd(session.StartedAtServer, session.PlannedSeconds));
-        if (expired.Count > 0) await db.SaveChangesAsync(ct);
-        await tx.CommitAsync(ct);
-        return expired.Count;
+        var result = (scorer ?? new ScoringService()).Score(new ScoringInput(session.StartedAtServer,
+            session.EndedAtServer.Value, session.GrossSeconds, status, workItem.Type, events), config);
+        var used = await db.Sessions.AsNoTracking()
+            .Where(s => s.UserId == session.UserId && s.ScoringStatus == ScoringStatus.Scored && s.ScoringLocalDate == localDate)
+            .SumAsync(s => (long?)s.CreditedSeconds, ct) ?? 0;
+        var credited = result.IsValidSession ? (int)Math.Min(result.EffectiveSeconds,
+            Math.Max(0L, (long)config.DailyValidCapSeconds - used)) : 0;
+        session.EffectiveSeconds = result.EffectiveSeconds;
+        session.QualityScore = result.QualityScore;
+        session.CreditedSeconds = credited;
+        session.ScoringLocalDate = localDate;
+        session.ScoringFlags = result.Flags;
+        session.ScoringStatus = ScoringStatus.Scored;
+        session.GrowthDelta = credited * config.TypeWeights[workItem.Type] * result.QualityScore;
+        workItem.ActualSeconds = checked(workItem.ActualSeconds + credited);
     }
 
     // Cùng primitive đóng phiên cho end thủ công và timeout: clock lùi dùng StartedAtServer,

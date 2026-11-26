@@ -49,10 +49,16 @@ public sealed class WorkItemStore(FocusDbContext db) : IWorkItemStore
 
     public async Task<WorkItem?> UpdateAsync(Guid ownerId, Guid id, Action<WorkItem> apply, CancellationToken ct)
     {
+        // Serialize status/type changes with start and scoring's owner-first lock.
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        var owner = await db.Users.FromSql($"SELECT * FROM users WHERE id = {ownerId} FOR UPDATE")
+            .SingleOrDefaultAsync(ct);
+        if (owner is null) return null;
         var item = await db.WorkItems.SingleOrDefaultAsync(x => x.Id == id && x.UserId == ownerId, ct);
         if (item is null) return null;
         apply(item);
         await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
         return item;
     }
 

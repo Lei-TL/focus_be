@@ -32,8 +32,10 @@ public static class OpenApiContract
             [("WorkItemDetailWithLinks", "status")] = typeof(WorkItemStatus),
             [("SessionDetail", "status")] = typeof(SessionStatus),
             [("SessionRead", "status")] = typeof(SessionStatus),
+            [("SessionRead", "scoringStatus")] = typeof(ScoringStatus),
             [("CurrentSession", "status")] = typeof(SessionStatus),
             [("EndedSessionDetail", "status")] = typeof(SessionStatus),
+            [("EndedSessionDetail", "scoringStatus")] = typeof(ScoringStatus),
             [("UserProfile", "role")] = typeof(UserRole),
         };
 
