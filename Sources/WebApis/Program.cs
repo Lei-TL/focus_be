@@ -15,6 +15,7 @@ public partial class Program
         }
 
         var builder = WebApplication.CreateBuilder(args);
+        builder.Services.AddHostedService<ScoringSeederHostedService>();
         builder.Services.AddProjectDependencies(builder.Configuration);
         builder.Services.AddProjectServices();
         builder.Services.AddProjectCors(builder.Configuration);

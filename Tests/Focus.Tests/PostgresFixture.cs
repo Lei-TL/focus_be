@@ -44,9 +44,10 @@ public sealed class PostgresFixture : IAsyncLifetime
                 catch (Npgsql.NpgsqlException) { await Task.Delay(250); }
             }
             if (!ready) throw new InvalidOperationException("Isolated PostgreSQL did not become ready.");
+            var options = new DbContextOptionsBuilder<FocusDbContext>().UseNpgsql(ConnectionString).Options;
+            await using (var migrationDb = new FocusDbContext(options))
+                await migrationDb.Database.MigrateAsync();
             Factory = new TestApi(ConnectionString, Key);
-            using var scope = Factory.Services.CreateScope();
-            await scope.ServiceProvider.GetRequiredService<FocusDbContext>().Database.MigrateAsync();
         }
         catch { await DisposeAsync(); throw; }
     }

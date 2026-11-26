@@ -22,6 +22,52 @@ namespace Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Domain.Entities.ScoringModule.ConfigEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("key");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("value");
+
+                    b.Property<string>("ValueType")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("value_type");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("config_entries", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Entities.SessionModule.ActivityEvent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -84,6 +130,16 @@ namespace Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<int?>("CreditedSeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("credited_seconds");
+
+                    b.Property<int>("EffectiveSeconds")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("effective_seconds");
+
                     b.Property<DateTimeOffset?>("EndedAtServer")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("ended_at_server");
@@ -92,9 +148,37 @@ namespace Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("gross_seconds");
 
+                    b.Property<double>("GrowthDelta")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("double precision")
+                        .HasDefaultValue(0.0)
+                        .HasColumnName("growth_delta");
+
                     b.Property<int>("PlannedSeconds")
                         .HasColumnType("integer")
                         .HasColumnName("planned_seconds");
+
+                    b.Property<double>("QualityScore")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("double precision")
+                        .HasDefaultValue(0.0)
+                        .HasColumnName("quality_score");
+
+                    b.Property<int>("ScoringFlags")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("scoring_flags");
+
+                    b.Property<DateOnly?>("ScoringLocalDate")
+                        .HasColumnType("date")
+                        .HasColumnName("scoring_local_date");
+
+                    b.Property<int>("ScoringStatus")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("scoring_status");
 
                     b.Property<DateTimeOffset>("StartedAtServer")
                         .HasColumnType("timestamp with time zone")
@@ -124,11 +208,15 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("WorkItemId");
 
+                    b.HasIndex("UserId", "ScoringLocalDate");
+
                     b.HasIndex("UserId", "StartedAtServer");
 
                     b.ToTable("sessions", null, t =>
                         {
                             t.HasCheckConstraint("ck_sessions_durations", "planned_seconds > 0 AND gross_seconds >= 0");
+
+                            t.HasCheckConstraint("ck_sessions_scoring", "effective_seconds >= 0 AND quality_score >= 0 AND quality_score <= 1 AND growth_delta >= 0 AND (credited_seconds IS NULL OR credited_seconds >= 0) AND scoring_status IN (0, 1) AND scoring_flags >= 0 AND scoring_flags <= 31");
                         });
                 });
 
@@ -240,6 +328,12 @@ namespace Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<int>("ActualSeconds")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("actual_seconds");
+
                     b.Property<DateTimeOffset?>("ClosedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("closed_at");
@@ -293,6 +387,8 @@ namespace Infrastructure.Migrations
 
                     b.ToTable("work_items", null, t =>
                         {
+                            t.HasCheckConstraint("ck_work_items_actual", "actual_seconds >= 0");
+
                             t.HasCheckConstraint("ck_work_items_estimate", "user_estimate_minutes IS NULL OR user_estimate_minutes > 0");
                         });
                 });

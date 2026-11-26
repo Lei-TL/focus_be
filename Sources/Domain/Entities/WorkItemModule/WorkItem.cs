@@ -11,6 +11,7 @@ public sealed class WorkItem : BaseEntity
     public DateTimeOffset? Deadline { get; set; }
     public WorkItemStatus Status { get; set; } = WorkItemStatus.Open;
     public int? UserEstimateMinutes { get; set; }
+    public int ActualSeconds { get; set; }
     public DateTimeOffset? ClosedAt { get; set; }
     public User User { get; set; } = null!;
     public ICollection<WorkItemLink> Dependencies { get; set; } = new List<WorkItemLink>();

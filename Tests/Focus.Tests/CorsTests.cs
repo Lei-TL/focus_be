@@ -160,6 +160,7 @@ internal sealed class CorsApi : WebApplicationFactory<WebApis.Program>
         foreach (var (key, value) in settings)
             builder.UseSetting(key, value);
         builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(settings));
+        builder.ConfigureServices(TestSettings.RemoveStartupSeederForUnreachableDbTest);
     }
 }
 

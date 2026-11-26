@@ -10,6 +10,13 @@ public sealed class Session : BaseEntity
     public DateTimeOffset? EndedAtServer { get; set; }
     public int PlannedSeconds { get; set; }
     public int GrossSeconds { get; set; }
+    public int EffectiveSeconds { get; set; }
+    public double QualityScore { get; set; }
+    public double GrowthDelta { get; set; }
+    public int? CreditedSeconds { get; set; }
+    public DateOnly? ScoringLocalDate { get; set; }
+    public ScoringStatus ScoringStatus { get; set; } = ScoringStatus.NotScored;
+    public ScoringFlags ScoringFlags { get; set; }
     public SessionStatus Status { get; set; } = SessionStatus.Active;
     public User User { get; set; } = null!;
     public WorkItem WorkItem { get; set; } = null!;

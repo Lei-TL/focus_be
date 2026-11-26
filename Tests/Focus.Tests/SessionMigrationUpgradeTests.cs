@@ -19,9 +19,6 @@ public sealed class SessionMigrationUpgradeTests(PostgresFixture fixture) : ICla
     {
         using var scope = fixture.Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<FocusDbContext>();
-        await db.Database.MigrateAsync("20260921040853_M2_WorkItems");
-        db.ChangeTracker.Clear();
-
         using var client = fixture.Factory.CreateClient();
         var email = Guid.NewGuid().ToString("N") + "@example.test";
         Assert.Equal(HttpStatusCode.Created, (await client.PostAsJsonAsync("/auth/register",
@@ -42,6 +39,9 @@ public sealed class SessionMigrationUpgradeTests(PostgresFixture fixture) : ICla
         var itemBefore = await db.WorkItems.AsNoTracking().Where(x => x.Id == itemId)
             .Select(x => new { x.Id, x.Title, x.Status }).SingleAsync();
 
+        // Seed using the current application before downgrading: the current
+        // WorkItem model contains M4 columns that do not exist in an M2 schema.
+        await db.Database.MigrateAsync("20260921040853_M2_WorkItems");
         await db.Database.MigrateAsync();
         db.ChangeTracker.Clear();
 
@@ -52,7 +52,7 @@ public sealed class SessionMigrationUpgradeTests(PostgresFixture fixture) : ICla
         Assert.Equal(userBefore, userAfter);
         Assert.Equal(itemBefore, itemAfter);
         Assert.False(db.Database.HasPendingModelChanges());
-        Assert.Equal(6, db.Model.GetEntityTypes().Count());
+        Assert.Equal(7, db.Model.GetEntityTypes().Count());
 
         using var started = await client.PostAsJsonAsync("/sessions/start",
             new { workItemId = itemId });

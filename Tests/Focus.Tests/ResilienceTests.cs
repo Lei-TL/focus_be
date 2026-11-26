@@ -4,6 +4,9 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using WebApis.Extention;
 using Xunit;
 
 namespace Focus.Tests;
@@ -12,6 +15,13 @@ namespace Focus.Tests;
 // Health 200 đã được AuthIntegrationTests bao phủ nên ở đây chỉ thêm 503.
 public sealed class HealthDegradedTests
 {
+    [Fact]
+    public void Normal_startup_fails_if_database_is_unreachable()
+    {
+        using var factory = new FailFastDbApi();
+        Assert.Throws<Npgsql.NpgsqlException>(() => factory.CreateClient());
+    }
+
     [Fact]
     public async Task Health_returns_503_when_database_is_unreachable()
     {
@@ -34,6 +44,17 @@ public sealed class HealthDegradedTests
                 builder.UseSetting(key, value);
             builder.ConfigureAppConfiguration((_, config) =>
                 config.AddInMemoryCollection(TestSettings.UnreachableDb()));
+            builder.ConfigureServices(TestSettings.RemoveStartupSeederForUnreachableDbTest);
+        }
+    }
+
+    private sealed class FailFastDbApi : WebApplicationFactory<WebApis.Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            builder.UseEnvironment("Testing");
+            foreach (var (key, value) in TestSettings.UnreachableDb()) builder.UseSetting(key, value);
+            builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(TestSettings.UnreachableDb()));
         }
     }
 }
@@ -69,12 +90,22 @@ public sealed class AuthRateLimitTests
                 builder.UseSetting(key, value);
             builder.ConfigureAppConfiguration((_, config) =>
                 config.AddInMemoryCollection(TestSettings.UnreachableDb()));
+            builder.ConfigureServices(TestSettings.RemoveStartupSeederForUnreachableDbTest);
         }
     }
 }
 
 internal static class TestSettings
 {
+    // These tests isolate health/rate-limit behavior after startup; normal
+    // startup's fail-fast seeder is covered separately by integration tests.
+    public static void RemoveStartupSeederForUnreachableDbTest(IServiceCollection services)
+    {
+        var descriptor = services.Single(x => x.ServiceType == typeof(IHostedService)
+            && x.ImplementationType == typeof(ScoringSeederHostedService));
+        services.Remove(descriptor);
+    }
+
     public static Dictionary<string, string?> UnreachableDb() => new()
     {
         ["ConnectionStrings:FocusDb"] =
