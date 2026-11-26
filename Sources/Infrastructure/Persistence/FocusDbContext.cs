@@ -5,6 +5,7 @@ using Domain.Entities.UserModule;
 using Domain.Entities.WorkItemModule;
 using Domain.Entities.SessionModule;
 using Domain.Entities.ScoringModule;
+using Domain.Entities.MonthlyTreeModule;
 using System.Text.RegularExpressions;
 
 namespace Infrastructure.Persistence;
@@ -18,6 +19,7 @@ public class FocusDbContext : DbContext
     public DbSet<Session> Sessions => Set<Session>();
     public DbSet<ActivityEvent> ActivityEvents => Set<ActivityEvent>();
     public DbSet<ConfigEntry> ConfigEntries => Set<ConfigEntry>();
+    public DbSet<MonthlyTree> MonthlyTrees => Set<MonthlyTree>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

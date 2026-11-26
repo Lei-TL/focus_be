@@ -52,7 +52,7 @@ public sealed class SessionMigrationUpgradeTests(PostgresFixture fixture) : ICla
         Assert.Equal(userBefore, userAfter);
         Assert.Equal(itemBefore, itemAfter);
         Assert.False(db.Database.HasPendingModelChanges());
-        Assert.Equal(7, db.Model.GetEntityTypes().Count());
+        Assert.Equal(8, db.Model.GetEntityTypes().Count());
 
         using var started = await client.PostAsJsonAsync("/sessions/start",
             new { workItemId = itemId });

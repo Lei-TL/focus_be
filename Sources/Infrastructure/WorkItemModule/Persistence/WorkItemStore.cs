@@ -2,6 +2,7 @@ using Application.WorkItemModule.Abstractions;
 using Application.WorkItemModule.Contracts;
 using Application.WorkItemModule.Services;
 using Domain.Entities.WorkItemModule;
+using Domain.Entities.MonthlyTreeModule;
 using Domain.Enums;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -56,7 +57,32 @@ public sealed class WorkItemStore(FocusDbContext db) : IWorkItemStore
         if (owner is null) return null;
         var item = await db.WorkItems.SingleOrDefaultAsync(x => x.Id == id && x.UserId == ownerId, ct);
         if (item is null) return null;
+        var previousStatus = item.Status;
         apply(item);
+        if (previousStatus != WorkItemStatus.Done && item.Status == WorkItemStatus.Done)
+        {
+            await db.Sessions.Where(s => s.UserId == ownerId && s.WorkItemId == id &&
+                    s.Status != SessionStatus.Active && s.ScoringLocalDate != null)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(s => s.TreeBranchAttached, true), ct);
+        }
+        db.ChangeTracker.DetectChanges();
+        if (db.Entry(item).State == EntityState.Modified)
+        {
+            var dates = await db.Sessions.AsNoTracking().Where(s => s.UserId == ownerId && s.WorkItemId == id && s.ScoringLocalDate != null)
+                .Select(s => s.ScoringLocalDate!.Value).Distinct().ToListAsync(ct);
+            var months = dates.Select(d => new DateOnly(d.Year, d.Month, 1)).Distinct().ToArray();
+            var trees = await db.MonthlyTrees.Where(t => t.UserId == ownerId && months.Contains(t.Month)).ToListAsync(ct);
+            foreach (var month in months)
+            {
+                var tree = trees.SingleOrDefault(t => t.Month == month);
+                if (tree is null)
+                {
+                    tree = new MonthlyTree { UserId = ownerId, Month = month, Seed = owner.Seed };
+                    db.MonthlyTrees.Add(tree);
+                }
+                tree.Revision = checked(tree.Revision + 1);
+            }
+        }
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         return item;

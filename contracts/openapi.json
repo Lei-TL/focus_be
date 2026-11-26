@@ -706,6 +706,159 @@
         ],
         "type": "object"
       },
+      "TreeMonthRequest": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "TreeMonthSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "asOfDate": {
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TreeWorkItem"
+            },
+            "type": "array"
+          },
+          "month": {
+            "type": "string"
+          },
+          "partial": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "rulesVersion": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "seed": {
+            "type": "string"
+          },
+          "streak": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "streakIncomplete": {
+            "type": "boolean"
+          },
+          "totalCredit": {
+            "format": "double",
+            "type": "number"
+          },
+          "unknownMonthCount": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "asOfDate",
+          "seed",
+          "rulesVersion",
+          "revision",
+          "partial",
+          "unknownMonthCount",
+          "totalCredit",
+          "streak",
+          "streakIncomplete",
+          "items"
+        ],
+        "type": "object"
+      },
+      "TreeSession": {
+        "additionalProperties": false,
+        "properties": {
+          "creditedSeconds": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "effectiveSeconds": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "grossSeconds": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "growthDelta": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "id": {
+            "format": "guid",
+            "type": "string"
+          },
+          "localDate": {
+            "type": "string"
+          },
+          "placement": {
+            "type": "string"
+          },
+          "qualityScore": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "taskType": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "localDate",
+          "status",
+          "placement",
+          "qualityScore",
+          "grossSeconds",
+          "effectiveSeconds",
+          "creditedSeconds",
+          "growthDelta",
+          "taskType",
+          "flags"
+        ],
+        "type": "object"
+      },
+      "TreeWorkItem": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "guid",
+            "type": "string"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/TreeSession"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "sessions"
+        ],
+        "type": "object"
+      },
       "UpdateWorkItemRequest": {
         "additionalProperties": false,
         "properties": {
@@ -1502,6 +1655,51 @@
         "summary": "Record a batch of session events",
         "tags": [
           "Sessions"
+        ]
+      }
+    },
+    "/tree/months/{month}": {
+      "get": {
+        "operationId": "WebApisEndpointsMonthlyTreeModuleTreeMonthEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TreeMonthSnapshot"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Read the authenticated user\u0027s monthly tree snapshot",
+        "tags": [
+          "Tree"
         ]
       }
     },

@@ -7,6 +7,7 @@ using Application.ScoringModule.Services;
 using Infrastructure.ScoringModule;
 using Microsoft.Extensions.Logging;
 using Domain.Entities.SessionModule;
+using Domain.Entities.MonthlyTreeModule;
 using Domain.Enums;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -257,6 +258,18 @@ public sealed class SessionStore(FocusDbContext db, IScoringConfigProvider? conf
         session.ScoringLocalDate = localDate;
         session.ScoringFlags = result.Flags;
         session.ScoringStatus = ScoringStatus.Scored;
+        session.TreeIsValid = result.IsValidSession;
+        session.TreeTaskType = workItem.Type;
+        session.TreeBranchAttached = workItem.Status == WorkItemStatus.Done;
+        var owner = db.Users.Local.Single(x => x.Id == session.UserId);
+        var month = new DateOnly(localDate.Year, localDate.Month, 1);
+        var tree = await db.MonthlyTrees.SingleOrDefaultAsync(t => t.UserId == owner.Id && t.Month == month, ct);
+        if (tree is null)
+        {
+            tree = new MonthlyTree { UserId = owner.Id, Month = month, Seed = owner.Seed };
+            db.MonthlyTrees.Add(tree);
+        }
+        tree.Revision = checked(tree.Revision + 1);
         session.GrowthDelta = credited * config.TypeWeights[workItem.Type] * result.QualityScore;
         workItem.ActualSeconds = checked(workItem.ActualSeconds + credited);
     }

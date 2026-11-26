@@ -22,6 +22,48 @@ namespace Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Domain.Entities.MonthlyTreeModule.MonthlyTree", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateOnly>("Month")
+                        .HasColumnType("date")
+                        .HasColumnName("month");
+
+                    b.Property<long>("Revision")
+                        .HasColumnType("bigint")
+                        .HasColumnName("revision");
+
+                    b.Property<int>("RulesVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("rules_version");
+
+                    b.Property<long>("Seed")
+                        .HasColumnType("bigint")
+                        .HasColumnName("seed");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Month")
+                        .IsUnique();
+
+                    b.ToTable("monthly_trees", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Entities.ScoringModule.ConfigEntry", b =>
                 {
                     b.Property<Guid>("Id")
@@ -187,6 +229,18 @@ namespace Infrastructure.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer")
                         .HasColumnName("status");
+
+                    b.Property<bool?>("TreeBranchAttached")
+                        .HasColumnType("boolean")
+                        .HasColumnName("tree_branch_attached");
+
+                    b.Property<bool?>("TreeIsValid")
+                        .HasColumnType("boolean")
+                        .HasColumnName("tree_is_valid");
+
+                    b.Property<int?>("TreeTaskType")
+                        .HasColumnType("integer")
+                        .HasColumnName("tree_task_type");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -426,6 +480,15 @@ namespace Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("ck_work_item_links_no_self", "work_item_id <> depends_on_work_item_id");
                         });
+                });
+
+            modelBuilder.Entity("Domain.Entities.MonthlyTreeModule.MonthlyTree", b =>
+                {
+                    b.HasOne("Domain.Entities.UserModule.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Domain.Entities.SessionModule.ActivityEvent", b =>

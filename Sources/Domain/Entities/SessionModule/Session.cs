@@ -17,6 +17,10 @@ public sealed class Session : BaseEntity
     public DateOnly? ScoringLocalDate { get; set; }
     public ScoringStatus ScoringStatus { get; set; } = ScoringStatus.NotScored;
     public ScoringFlags ScoringFlags { get; set; }
+    // Nullable evidence preserves uncertainty for sessions closed before tree capture.
+    public bool? TreeIsValid { get; set; }
+    public TaskType? TreeTaskType { get; set; }
+    public bool? TreeBranchAttached { get; set; }
     public SessionStatus Status { get; set; } = SessionStatus.Active;
     public User User { get; set; } = null!;
     public WorkItem WorkItem { get; set; } = null!;
