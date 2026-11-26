@@ -26,4 +26,21 @@ public sealed class ScoringConfigTests
         values["W2"] = "NaN";
         Assert.Throws<InvalidOperationException>(() => ScoringConfigParser.Parse(values));
     }
+
+    [Fact]
+    public void Finite_extreme_type_weight_is_rejected_to_keep_growth_finite()
+    {
+        var values = ScoringConfigDefaults.Entries.ToDictionary(x => x.Key, x => x.Value);
+        values["TypeWeight.Coding"] = "1e298";
+        var safe = ScoringConfigParser.Parse(values);
+        Assert.True(double.IsFinite(int.MaxValue * safe.TypeWeights[TaskType.Coding]));
+        var boundary = double.MaxValue / int.MaxValue / 2d;
+        values["TypeWeight.Coding"] = boundary.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+        var boundaryConfig = ScoringConfigParser.Parse(values);
+        Assert.True(double.IsFinite(int.MaxValue * boundaryConfig.TypeWeights[TaskType.Coding]));
+        values["TypeWeight.Coding"] = double.BitIncrement(boundary).ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Throws<InvalidOperationException>(() => ScoringConfigParser.Parse(values));
+        values["TypeWeight.Coding"] = "1e308";
+        Assert.Throws<InvalidOperationException>(() => ScoringConfigParser.Parse(values));
+    }
 }

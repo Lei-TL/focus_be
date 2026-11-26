@@ -5,6 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
+using WebApis.Extention;
 using Xunit;
 
 namespace Focus.Tests;
@@ -112,5 +114,103 @@ public sealed class ScoringConfigIntegrationTests(PostgresFixture fixture) : ICl
             ScoringConfigSeeder.SeedAsync(second, CancellationToken.None));
         Assert.Equal(16, await first.ConfigEntries.CountAsync());
         Assert.Equal(1, await first.ConfigEntries.CountAsync(x => x.Key == "W3"));
+    }
+
+    [Fact]
+    public async Task Two_hosts_start_together_and_preserve_existing_configuration()
+    {
+        using var scope = fixture.Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FocusDbContext>();
+        var custom = await db.ConfigEntries.SingleAsync(x => x.Key == "GapThresholdSeconds");
+        custom.Value = "123";
+        await db.SaveChangesAsync();
+        await db.Database.ExecuteSqlRawAsync("DELETE FROM config_entries WHERE key = 'W3'");
+
+        var gate = new StartupGate();
+        using var first = new ConcurrentStartupApi(fixture.ConnectionString, fixture.Key, gate);
+        using var second = new ConcurrentStartupApi(fixture.ConnectionString, fixture.Key, gate);
+        await using var connection = new Npgsql.NpgsqlConnection(fixture.ConnectionString);
+        await connection.OpenAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+        await using (var insert = new Npgsql.NpgsqlCommand("""
+            INSERT INTO config_entries (id, key, value, value_type, description, created_at, updated_at)
+            SELECT @id, 'W3', value, value_type, description, created_at, updated_at
+            FROM config_entries WHERE key = 'W2'
+            """, connection, transaction))
+        {
+            insert.Parameters.AddWithValue("id", Guid.NewGuid());
+            Assert.Equal(1, await insert.ExecuteNonQueryAsync());
+        }
+
+        var starts = Task.WhenAll(Task.Run(() => first.CreateClient()), Task.Run(() => second.CreateClient()));
+        var bothBlocked = false;
+        try
+        {
+            // An uncommitted insert of the missing key blocks both production
+            // seeders on the unique index; roll it back to let them race.
+            for (var i = 0; i < 200; i++)
+            {
+                await using (var refresh = new Npgsql.NpgsqlCommand("SELECT pg_stat_clear_snapshot()", connection, transaction))
+                    await refresh.ExecuteNonQueryAsync();
+                await using var query = new Npgsql.NpgsqlCommand("""
+                    SELECT count(*) FROM pg_stat_activity
+                    WHERE datname = current_database() AND wait_event_type = 'Lock'
+                      AND query LIKE '%INSERT INTO config_entries%'
+                    """, connection, transaction);
+                if ((long)(await query.ExecuteScalarAsync())! >= 2) { bothBlocked = true; break; }
+                await Task.Delay(100);
+            }
+        }
+        finally { await transaction.RollbackAsync(); }
+        using var clients = new ClientPair(await starts.WaitAsync(TimeSpan.FromSeconds(30)));
+        Assert.True(bothBlocked, "Both independent host seeders must contend on the same missing key.");
+        Assert.Equal(2, gate.Arrived);
+        db.ChangeTracker.Clear();
+        Assert.Equal(16, await db.ConfigEntries.CountAsync());
+        Assert.Equal(1, await db.ConfigEntries.CountAsync(x => x.Key == "W3"));
+        Assert.Equal("123", (await db.ConfigEntries.SingleAsync(x => x.Key == "GapThresholdSeconds")).Value);
+    }
+
+    private sealed class ClientPair(HttpClient[] clients) : IDisposable
+    {
+        public void Dispose() { foreach (var client in clients) client.Dispose(); }
+    }
+
+    // Both independent hosts must reach their hosted-service startup before
+    // either proceeds to its registered production seeder.
+    private sealed class StartupGate : IHostedService
+    {
+        private readonly TaskCompletionSource both = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private int arrived;
+        public int Arrived => Volatile.Read(ref arrived);
+        public async Task StartAsync(CancellationToken cancellationToken)
+        {
+            if (Interlocked.Increment(ref arrived) == 2) both.TrySetResult();
+            await both.Task.WaitAsync(TimeSpan.FromSeconds(30), cancellationToken);
+        }
+        public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+    }
+
+    private sealed class ConcurrentStartupApi(string connection, string key, StartupGate gate)
+        : WebApplicationFactory<WebApis.Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            builder.UseEnvironment("Testing");
+            var settings = new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:FocusDb"] = connection, ["Jwt:Key"] = key,
+                ["SessionTimeout:Enabled"] = "false"
+            };
+            foreach (var (name, value) in settings) builder.UseSetting(name, value);
+            builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(settings));
+            builder.ConfigureServices(services =>
+            {
+                var seederIndex = services.ToList().FindIndex(x => x.ServiceType == typeof(IHostedService)
+                    && x.ImplementationType == typeof(ScoringSeederHostedService));
+                Assert.True(seederIndex >= 0, "Production seeder must be registered on each host.");
+                services.Insert(seederIndex, ServiceDescriptor.Singleton<IHostedService>(gate));
+            });
+        }
     }
 }
