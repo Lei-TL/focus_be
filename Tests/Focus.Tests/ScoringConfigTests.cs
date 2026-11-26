@@ -1,11 +1,34 @@
 using Domain.Enums;
 using Infrastructure.ScoringModule;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace Focus.Tests;
 
 public sealed class ScoringConfigTests
 {
+    [Fact]
+    public async Task Blocked_external_reload_does_not_hold_cache_gate_against_transaction_loader()
+    {
+        using var services = new ServiceCollection().BuildServiceProvider();
+        var provider = new ScoringConfigProvider(services.GetRequiredService<IServiceScopeFactory>(), TimeProvider.System);
+        var config = ScoringConfigParser.Parse(ScoringConfigDefaults.Entries.ToDictionary(x => x.Key, x => x.Value));
+        var externalStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseExternal = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var external = provider.GetAsync(async ct => {
+            externalStarted.SetResult();
+            await releaseExternal.Task.WaitAsync(ct);
+            return config;
+        }).AsTask();
+        try
+        {
+            await externalStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            var transactional = provider.GetAsync(_ => ValueTask.FromResult(config)).AsTask();
+            Assert.Same(config, await transactional.WaitAsync(TimeSpan.FromSeconds(5)));
+        }
+        finally { releaseExternal.TrySetResult(); }
+        Assert.Same(config, await external.WaitAsync(TimeSpan.FromSeconds(5)));
+    }
     [Fact]
     public void Defaults_are_parsed_and_invalid_weight_sum_is_rejected()
     {

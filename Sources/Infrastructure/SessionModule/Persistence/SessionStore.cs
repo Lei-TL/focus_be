@@ -235,15 +235,9 @@ public sealed class SessionStore(FocusDbContext db, IScoringConfigProvider? conf
         var workItem = await db.WorkItems.FromSql($"SELECT * FROM work_items WHERE id = {session.WorkItemId} FOR UPDATE")
             .SingleAsync(ct);
         ScoringConfig config;
-        if (configProvider is not null) config = await configProvider.GetAsync(ct);
-        else
-        {
-            var entries = await db.ConfigEntries.AsNoTracking().ToDictionaryAsync(x => x.Key, ct);
-            foreach (var expected in ScoringConfigDefaults.Entries)
-                if (!entries.TryGetValue(expected.Key, out var entry) || entry.ValueType != expected.ValueType)
-                    throw new InvalidOperationException($"Invalid scoring configuration type: {expected.Key}");
-            config = ScoringConfigParser.Parse(entries.ToDictionary(x => x.Key, x => x.Value.Value));
-        }
+        if (configProvider is not null)
+            config = await configProvider.GetAsync(token => ScoringConfigProvider.LoadFromDbAsync(db, token), ct);
+        else config = await ScoringConfigProvider.LoadFromDbAsync(db, ct);
         Close(session, status, end);
         var timeZone = TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
         var localDate = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(session.EndedAtServer!.Value, timeZone).DateTime);

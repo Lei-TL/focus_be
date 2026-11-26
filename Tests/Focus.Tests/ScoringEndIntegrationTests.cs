@@ -179,6 +179,8 @@ public sealed class ScoringEndIntegrationTests(PostgresFixture fixture) : IClass
     {
         public ValueTask<Application.ScoringModule.Contracts.ScoringConfig> GetAsync(CancellationToken ct = default) =>
             ValueTask.FromException<Application.ScoringModule.Contracts.ScoringConfig>(new InvalidOperationException("invalid config"));
+        public ValueTask<Application.ScoringModule.Contracts.ScoringConfig> GetAsync(
+            Func<CancellationToken, ValueTask<Application.ScoringModule.Contracts.ScoringConfig>> loader, CancellationToken ct = default) => GetAsync(ct);
     }
 
     [Fact]
