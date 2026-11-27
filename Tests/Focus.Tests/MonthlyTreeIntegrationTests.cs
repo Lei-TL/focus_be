@@ -14,6 +14,126 @@ namespace Focus.Tests;
 public sealed class MonthlyTreeIntegrationTests(PostgresFixture fixture) : IClassFixture<PostgresFixture>
 {
     [Fact]
+    public async Task Snapshot_reports_credit_overflow_without_losing_session_data()
+    {
+        using var client = await LoginAsync();
+        using var created = await client.PostAsJsonAsync("/work-items", new { title = "Large credits", type = "Coding", complexity = "S" });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var item = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        var ids = new List<Guid>();
+        for (var i = 0; i < 3; i++)
+        {
+            using var started = await client.PostAsJsonAsync("/sessions/start", new { workItemId = item });
+            Assert.Equal(HttpStatusCode.Created, started.StatusCode);
+            var id = (await started.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("sessionId").GetGuid();
+            ids.Add(id);
+            using var end = await client.PostAsJsonAsync($"/sessions/{id}/end", new { reason = "Completed" });
+            Assert.Equal(HttpStatusCode.OK, end.StatusCode);
+        }
+        using var scope = fixture.Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FocusDbContext>();
+        var sessions = await db.Sessions.Where(s => ids.Contains(s.Id)).ToListAsync();
+        var month = sessions[0].ScoringLocalDate!.Value.ToString("yyyy-MM");
+        foreach (var session in sessions.Take(2)) session.GrowthDelta = double.MaxValue / 2;
+        await db.SaveChangesAsync();
+        var finite = await SnapshotAsync(client, month);
+        Assert.False(finite.GetProperty("creditOverflow").GetBoolean());
+        Assert.True(double.IsFinite(finite.GetProperty("totalCredit").GetDouble()));
+        sessions[2].GrowthDelta = double.MaxValue / 2;
+        await db.SaveChangesAsync();
+
+        var snapshot = await SnapshotAsync(client, month);
+        Assert.True(snapshot.GetProperty("creditOverflow").GetBoolean());
+        Assert.True(snapshot.GetProperty("partial").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, snapshot.GetProperty("totalCredit").ValueKind);
+        Assert.Equal(3, snapshot.GetProperty("items")[0].GetProperty("sessions").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task Legacy_writers_cannot_close_sessions_or_change_tree_relevant_work_item_fields()
+    {
+        using var client = await LoginAsync();
+        using var created = await client.PostAsJsonAsync("/work-items", new { title = "Mixed writers", type = "Coding", complexity = "S" });
+        var item = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        using var scope = fixture.Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FocusDbContext>();
+        // A session started while the pre-guard version was live must still be
+        // closable by the new writer after migration, but not by an old writer.
+        await db.Database.MigrateAsync("20261126164113_MonthlyTree");
+        using var started = await client.PostAsJsonAsync("/sessions/start", new { workItemId = item });
+        var sessionId = (await started.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("sessionId").GetGuid();
+        await db.Database.MigrateAsync();
+        await db.Database.MigrateAsync(); // restart / repeated migration is safe
+
+        await using (var oldSessionTx = await db.Database.BeginTransactionAsync())
+        {
+            var error = await Assert.ThrowsAsync<Npgsql.PostgresException>(() =>
+                db.Database.ExecuteSqlInterpolatedAsync($"UPDATE sessions SET status = 1 WHERE id = {sessionId}"));
+            Assert.Equal("P0001", error.SqlState);
+            await oldSessionTx.RollbackAsync();
+        }
+        await using (var oldWorkItemTx = await db.Database.BeginTransactionAsync())
+        {
+            var error = await Assert.ThrowsAsync<Npgsql.PostgresException>(() =>
+                db.Database.ExecuteSqlInterpolatedAsync($"UPDATE work_items SET status = 1 WHERE id = {item}"));
+            Assert.Equal("P0001", error.SqlState);
+            await oldWorkItemTx.RollbackAsync();
+        }
+        await using (var oldWorkItemTx = await db.Database.BeginTransactionAsync())
+        {
+            var error = await Assert.ThrowsAsync<Npgsql.PostgresException>(() =>
+                db.Database.ExecuteSqlInterpolatedAsync($"UPDATE work_items SET title = {'x'} WHERE id = {item}"));
+            Assert.Equal("P0001", error.SqlState);
+            await oldWorkItemTx.RollbackAsync();
+        }
+        await using (var oldWorkItemTx = await db.Database.BeginTransactionAsync())
+        {
+            var error = await Assert.ThrowsAsync<Npgsql.PostgresException>(() =>
+                db.Database.ExecuteSqlInterpolatedAsync($"UPDATE work_items SET type = 1 WHERE id = {item}"));
+            Assert.Equal("P0001", error.SqlState);
+            await oldWorkItemTx.RollbackAsync();
+        }
+        // Unrelated fields are not part of the compatibility boundary.
+        await db.Database.ExecuteSqlInterpolatedAsync($"UPDATE work_items SET description = {'x'} WHERE id = {item}");
+
+        using var end = await client.PostAsJsonAsync($"/sessions/{sessionId}/end", new { reason = "Completed" });
+        Assert.Equal(HttpStatusCode.OK, end.StatusCode);
+        using var close = await client.PatchAsJsonAsync($"/work-items/{item}/status", new { status = "Done" });
+        Assert.Equal(HttpStatusCode.OK, close.StatusCode);
+        using var reopen = await client.PatchAsJsonAsync($"/work-items/{item}/status", new { status = "Open" });
+        Assert.Equal(HttpStatusCode.OK, reopen.StatusCode);
+        using var update = await client.PutAsJsonAsync($"/work-items/{item}", new { title = "Changed", type = "Design", complexity = "S" });
+        Assert.Equal(HttpStatusCode.OK, update.StatusCode);
+    }
+
+    [Fact]
+    public async Task Empty_month_identity_is_persisted_once_and_remains_stable_after_seed_changes()
+    {
+        using var client = await LoginAsync();
+        using var scope = fixture.Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FocusDbContext>();
+        var ownerId = (await client.GetFromJsonAsync<JsonElement>("/auth/me")).GetProperty("id").GetGuid();
+        var owner = await db.Users.SingleAsync(u => u.Id == ownerId);
+        owner.Seed = 123456789;
+        await db.SaveChangesAsync();
+
+        var both = await Task.WhenAll(SnapshotAsync(client, "2020-01"), SnapshotAsync(client, "2020-01"));
+        Assert.All(both, snapshot =>
+        {
+            Assert.Equal("123456789", snapshot.GetProperty("seed").GetString());
+            Assert.Equal(1, snapshot.GetProperty("rulesVersion").GetInt32());
+            Assert.Equal("0", snapshot.GetProperty("revision").GetString());
+        });
+        Assert.Equal(1, await db.MonthlyTrees.CountAsync(t => t.UserId == ownerId && t.Month == new DateOnly(2020, 1, 1)));
+        owner.Seed = 987654321;
+        await db.SaveChangesAsync();
+        var again = await SnapshotAsync(client, "2020-01");
+        Assert.Equal("123456789", again.GetProperty("seed").GetString());
+        Assert.Equal(1, again.GetProperty("rulesVersion").GetInt32());
+        Assert.Equal("0", again.GetProperty("revision").GetString());
+    }
+
+    [Fact]
     public async Task Snapshot_is_owned_lossless_and_tracks_close_and_reopen_without_duplicate_leaves()
     {
         using var a = await LoginAsync();

@@ -57,6 +57,7 @@ public sealed class WorkItemStore(FocusDbContext db) : IWorkItemStore
         if (owner is null) return null;
         var item = await db.WorkItems.SingleOrDefaultAsync(x => x.Id == id && x.UserId == ownerId, ct);
         if (item is null) return null;
+        await db.Database.ExecuteSqlRawAsync("SELECT set_config('focus.monthly_tree_writer', '1', true)", ct);
         var previousStatus = item.Status;
         apply(item);
         if (previousStatus != WorkItemStatus.Done && item.Status == WorkItemStatus.Done)

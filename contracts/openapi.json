@@ -716,6 +716,9 @@
           "asOfDate": {
             "type": "string"
           },
+          "creditOverflow": {
+            "type": "boolean"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/TreeWorkItem"
@@ -748,6 +751,7 @@
           },
           "totalCredit": {
             "format": "double",
+            "nullable": true,
             "type": "number"
           },
           "unknownMonthCount": {
@@ -764,6 +768,7 @@
           "partial",
           "unknownMonthCount",
           "totalCredit",
+          "creditOverflow",
           "streak",
           "streakIncomplete",
           "items"

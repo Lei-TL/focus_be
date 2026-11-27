@@ -150,6 +150,7 @@ public sealed class SessionStore(FocusDbContext db, IScoringConfigProvider? conf
             .SingleOrDefaultAsync(ct);
         if (session is null) return (EndSessionOutcome.SessionNotFound, null);
         if (session.Status != SessionStatus.Active) return (EndSessionOutcome.AlreadyClosed, session);
+        await db.Database.ExecuteSqlRawAsync("SELECT set_config('focus.monthly_tree_writer', '1', true)", ct);
         await ScoreAndCloseAsync(session, owner.TimeZoneId, status, clock.GetUtcNow(), ct);
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
@@ -209,6 +210,7 @@ public sealed class SessionStore(FocusDbContext db, IScoringConfigProvider? conf
                     if (session is null || session.Status != SessionStatus.Active ||
                         SessionTimeoutPolicy.PolicyEnd(session.StartedAtServer, session.PlannedSeconds) >= now)
                         continue;
+                    await db.Database.ExecuteSqlRawAsync("SELECT set_config('focus.monthly_tree_writer', '1', true)", ct);
                     await ScoreAndCloseAsync(session, owner.TimeZoneId, SessionStatus.Cancelled,
                         SessionTimeoutPolicy.PolicyEnd(session.StartedAtServer, session.PlannedSeconds), ct);
                     await db.SaveChangesAsync(ct);

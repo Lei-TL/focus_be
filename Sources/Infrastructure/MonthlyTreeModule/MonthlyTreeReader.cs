@@ -2,6 +2,7 @@ using System.Data;
 using System.Globalization;
 using Application.MonthlyTreeModule.Abstractions;
 using Application.MonthlyTreeModule.Contracts;
+using Domain.Entities.MonthlyTreeModule;
 using Domain.Enums;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,25 @@ public sealed class MonthlyTreeReader(FocusDbContext db, TimeProvider clock) : I
 {
     public async Task<TreeMonthSnapshot?> GetAsync(Guid ownerId, DateOnly month, CancellationToken ct)
     {
+        // Materialize the month's identity once. All writers acquire the owner lock
+        // first, so concurrent first views/end/close cannot choose different seeds.
+        // This small transaction precedes the repeatable-read snapshot; every GET
+        // afterwards is read-only and does not increment the revision.
+        if (!await db.MonthlyTrees.AsNoTracking().AnyAsync(t => t.UserId == ownerId && t.Month == month, ct))
+        {
+            await using var initTx = await db.Database.BeginTransactionAsync(ct);
+            var owner = await db.Users.FromSql($"SELECT * FROM users WHERE id = {ownerId} FOR UPDATE")
+                .AsNoTracking().SingleOrDefaultAsync(ct);
+            if (owner is null) return null;
+            if (!await db.MonthlyTrees.AsNoTracking().AnyAsync(t => t.UserId == ownerId && t.Month == month, ct))
+            {
+                var identity = new MonthlyTree { UserId = ownerId, Month = month, Seed = owner.Seed };
+                db.MonthlyTrees.Add(identity);
+                await db.SaveChangesAsync(ct);
+                db.Entry(identity).State = EntityState.Detached;
+            }
+            await initTx.CommitAsync(ct);
+        }
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
         var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == ownerId, ct);
         if (user is null) return null;
@@ -60,12 +80,23 @@ public sealed class MonthlyTreeReader(FocusDbContext db, TimeProvider clock) : I
                     .Where(f => f != ScoringFlags.None && s.ScoringFlags.HasFlag(f)).Select(f => f.ToString()).ToArray()
             )).ToArray())).ToArray();
         var partial = unknownMonthCount > 0 || rows.Any(s => s.TreeIsValid == null || s.TreeTaskType == null || s.TreeBranchAttached == null);
-        var total = rows.Where(s => s.ScoringStatus == ScoringStatus.Scored).Sum(s => s.GrowthDelta);
+        var total = 0d;
+        var creditOverflow = false;
+        foreach (var row in rows.Where(s => s.ScoringStatus == ScoringStatus.Scored))
+        {
+            total += row.GrowthDelta;
+            if (!double.IsFinite(total))
+            {
+                creditOverflow = true;
+                break;
+            }
+        }
+        partial |= creditOverflow;
         await tx.CommitAsync(ct);
         return new TreeMonthSnapshot(month.ToString("yyyy-MM", CultureInfo.InvariantCulture),
             asOf.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             (tree?.Seed ?? user.Seed).ToString(CultureInfo.InvariantCulture), tree?.RulesVersion ?? 1,
             (tree?.Revision ?? 0).ToString(CultureInfo.InvariantCulture), partial, unknownMonthCount,
-            total, streak, streakIncomplete, items);
+            creditOverflow ? null : total, creditOverflow, streak, streakIncomplete, items);
     }
 }

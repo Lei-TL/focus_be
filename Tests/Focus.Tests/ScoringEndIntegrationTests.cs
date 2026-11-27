@@ -80,6 +80,8 @@ public sealed class ScoringEndIntegrationTests(PostgresFixture fixture) : IClass
         using (var scope = fixture.Factory.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<FocusDbContext>();
+            await using var tx = await db.Database.BeginTransactionAsync();
+            await db.Database.ExecuteSqlRawAsync("SELECT set_config('focus.monthly_tree_writer', '1', true)");
             var prior = await db.Sessions.SingleAsync(x => x.Id == priorId);
             var user = await db.Users.SingleAsync(x => x.Id == prior.UserId);
             prior.Status = SessionStatus.Completed;
@@ -88,9 +90,13 @@ public sealed class ScoringEndIntegrationTests(PostgresFixture fixture) : IClass
             prior.EffectiveSeconds = 28800;
             prior.CreditedSeconds = 28700;
             prior.ScoringStatus = ScoringStatus.Scored;
+            prior.TreeIsValid = true;
+            prior.TreeTaskType = TaskType.Coding;
+            prior.TreeBranchAttached = false;
             prior.ScoringLocalDate = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow,
                 TimeZoneInfo.FindSystemTimeZoneById(user.TimeZoneId)).DateTime);
             await db.SaveChangesAsync();
+            await tx.CommitAsync();
         }
         var currentId = await StartIdAsync(client, item);
         using (var scope = fixture.Factory.Services.CreateScope())
