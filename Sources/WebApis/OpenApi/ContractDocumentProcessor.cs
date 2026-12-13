@@ -58,6 +58,22 @@ public sealed class ContractDocumentProcessor : IDocumentProcessor
                 propertySchema.Minimum = 0;
                 propertySchema.Description = "Closed sessions with no stored date, matching this account, work item and status before date filtering.";
             }
+            if (schemaName == "WeeklyStats" && propertyName == "unknownDateCount")
+            {
+                propertySchema.Minimum = 0;
+                propertySchema.Description = "Completed sessions without a scoring date for this account and its work items, including zero or unknown credits. Excludes known invalid sessions. These sessions cannot be assigned to a week.";
+            }
+            if (schemaName is "WeeklyStats" or "WeeklyDay" or "WeeklyTaskType" or "WeeklyProject"
+                && propertyName == "creditedSeconds")
+            {
+                propertySchema.Minimum = 0;
+                if (schemaName is "WeeklyStats" or "WeeklyDay")
+                    propertySchema.Description = "Sum of known credits. Zero for an empty period, null when all candidate credits are unknown.";
+            }
+            if (schemaName == "WeeklyStats" && propertyName == "partial")
+                propertySchema.Description = "Some credits, activity types, project names or scoring dates are unknown.";
+            if (schemaName == "WeeklyDay" && propertyName == "partial")
+                propertySchema.Description = "At least one credit on this date is unknown.";
             if (OpenApiContract.ArrayBounds.TryGetValue((schemaName, propertyName), out var bounds))
             {
                 propertySchema.MinItems = bounds.Min;
@@ -93,6 +109,14 @@ public sealed class ContractDocumentProcessor : IDocumentProcessor
                 ApplyListQueryParameters(operation);
             if (method == OpenApiOperationMethod.Get && path == "/sessions")
                 ApplyHistoryQueryParameters(operation);
+            if (method == OpenApiOperationMethod.Get && path == "/stats/weekly")
+            {
+                var start = operation.Parameters.Single(p => p.Kind == OpenApiParameterKind.Query && p.Name == "weekStart");
+                start.IsRequired = true;
+                start.Schema.Format = "date";
+                start.Schema.IsNullableRaw = false;
+                start.Description = "Monday in YYYY-MM-DD format. Uses stored local scoring dates through Sunday inclusive.";
+            }
         }
     }
 

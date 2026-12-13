@@ -372,4 +372,38 @@ public sealed class SessionStore(FocusDbContext db, IScoringConfigProvider? conf
         }
         return new SessionHistorySlice(rows, next, unknown);
     }
+
+    public async Task<WeeklyStatsSnapshot> GetWeeklyStatsAsync(Guid ownerId, DateOnly first, DateOnly last, CancellationToken ct)
+    {
+        // Cùng một snapshot cho cả ba phân bổ, kể cả khi một phiên kết thúc giữa các truy vấn.
+        await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead, ct);
+        var candidates = db.Sessions.AsNoTracking()
+            .Where(s => s.UserId == ownerId && s.WorkItem.UserId == ownerId &&
+                s.Status == SessionStatus.Completed && s.TreeIsValid != false)
+            .Select(s => new
+            {
+                Date = s.ScoringLocalDate, Type = s.TreeTaskType, Project = s.TreeProjectName,
+                Credit = s.ScoringStatus == ScoringStatus.Scored ? s.CreditedSeconds : null
+            });
+        var unknownDateCount = await candidates.CountAsync(s => s.Date == null, ct);
+        var week = candidates.Where(s => s.Date >= first && s.Date <= last);
+        var days = await week.GroupBy(s => s.Date!.Value)
+            .Select(g => new WeeklyDay(g.Key,
+                g.Any(s => s.Credit != null) ? g.Sum(s => (long?)s.Credit) : null,
+                g.Any(s => s.Credit == null)))
+            .ToListAsync(ct);
+        var known = week.Where(s => s.Credit != null);
+        var types = await known.GroupBy(s => s.Type)
+            .Select(g => new { Type = g.Key, Seconds = g.Sum(s => (long)s.Credit!.Value) })
+            .OrderByDescending(g => g.Seconds).ThenBy(g => g.Type)
+            .ToListAsync(ct);
+        var projects = await known.GroupBy(s => s.Project == null || s.Project.Trim() == "" ? null : s.Project)
+            .Select(g => new { Name = g.Key, Seconds = g.Sum(s => (long)s.Credit!.Value) })
+            .OrderByDescending(g => g.Seconds).ThenBy(g => g.Name)
+            .ToListAsync(ct);
+        await tx.CommitAsync(ct);
+        return new WeeklyStatsSnapshot(days,
+            types.Select(t => new WeeklyTaskType(t.Type?.ToString(), t.Seconds)).ToArray(),
+            projects.Select(p => new WeeklyProject(p.Name, p.Seconds)).ToArray(), unknownDateCount);
+    }
 }

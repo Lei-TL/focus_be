@@ -1347,6 +1347,141 @@
         ],
         "type": "object"
       },
+      "WeeklyDay": {
+        "additionalProperties": false,
+        "properties": {
+          "creditedSeconds": {
+            "description": "Sum of known credits. Zero for an empty period, null when all candidate credits are unknown.",
+            "format": "int64",
+            "minimum": 0.0,
+            "nullable": true,
+            "type": "integer"
+          },
+          "date": {
+            "format": "date",
+            "type": "string"
+          },
+          "partial": {
+            "description": "At least one credit on this date is unknown.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "date",
+          "creditedSeconds",
+          "partial"
+        ],
+        "type": "object"
+      },
+      "WeeklyProject": {
+        "additionalProperties": false,
+        "properties": {
+          "creditedSeconds": {
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "projectName": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectName",
+          "creditedSeconds"
+        ],
+        "type": "object"
+      },
+      "WeeklyStats": {
+        "additionalProperties": false,
+        "properties": {
+          "byProject": {
+            "items": {
+              "$ref": "#/components/schemas/WeeklyProject"
+            },
+            "type": "array"
+          },
+          "byTaskType": {
+            "items": {
+              "$ref": "#/components/schemas/WeeklyTaskType"
+            },
+            "type": "array"
+          },
+          "creditedSeconds": {
+            "description": "Sum of known credits. Zero for an empty period, null when all candidate credits are unknown.",
+            "format": "int64",
+            "minimum": 0.0,
+            "nullable": true,
+            "type": "integer"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/WeeklyDay"
+            },
+            "maxItems": 7,
+            "minItems": 7,
+            "type": "array"
+          },
+          "partial": {
+            "description": "Some credits, activity types, project names or scoring dates are unknown.",
+            "type": "boolean"
+          },
+          "unknownDateCount": {
+            "description": "Completed sessions without a scoring date for this account and its work items, including zero or unknown credits. Excludes known invalid sessions. These sessions cannot be assigned to a week.",
+            "format": "int32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "weekStart": {
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "weekStart",
+          "creditedSeconds",
+          "days",
+          "byTaskType",
+          "byProject",
+          "partial",
+          "unknownDateCount"
+        ],
+        "type": "object"
+      },
+      "WeeklyStatsRequest": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "WeeklyTaskType": {
+        "additionalProperties": false,
+        "properties": {
+          "creditedSeconds": {
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "taskType": {
+            "enum": [
+              "Analysis",
+              "Design",
+              "Coding",
+              "Testing",
+              "Debugging",
+              "CodeReview",
+              "Refactor",
+              "Documentation",
+              "Learning"
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskType",
+          "creditedSeconds"
+        ],
+        "type": "object"
+      },
       "WorkItemDetail": {
         "additionalProperties": false,
         "properties": {
@@ -2300,6 +2435,51 @@
         "summary": "Save a quick note or completed session handoff",
         "tags": [
           "Sessions"
+        ]
+      }
+    },
+    "/stats/weekly": {
+      "get": {
+        "operationId": "WebApisEndpointsSessionModuleWeeklyStatsWeeklyStatsEndpoint",
+        "parameters": [
+          {
+            "description": "Monday in YYYY-MM-DD format. Uses stored local scoring dates through Sunday inclusive.",
+            "in": "query",
+            "name": "weekStart",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "nullable": false,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyStats"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Read stored credited seconds for a Monday through Sunday week",
+        "tags": [
+          "Stats"
         ]
       }
     },

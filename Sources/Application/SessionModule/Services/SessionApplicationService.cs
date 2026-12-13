@@ -72,4 +72,18 @@ public sealed class SessionApplicationService(ISessionStore store, TimeProvider 
     public Task<SessionHistorySlice> ListSessionsAsync(Guid ownerId, SessionHistoryFilter filter,
         SessionHistoryPosition? after, CancellationToken ct) =>
         store.ListSessionsAsync(ownerId, filter, after, ct);
+
+    public async Task<WeeklyStats> GetWeeklyStatsAsync(Guid ownerId, DateOnly weekStart, CancellationToken ct)
+    {
+        var snapshot = await store.GetWeeklyStatsAsync(ownerId, weekStart, weekStart.AddDays(6), ct);
+        var recorded = snapshot.Days.ToDictionary(day => day.Date);
+        long? total = recorded.Count > 0 && recorded.Values.All(day => day.CreditedSeconds is null)
+            ? null : recorded.Values.Sum(day => day.CreditedSeconds);
+        var days = Enumerable.Range(0, 7).Select(weekStart.AddDays)
+            .Select(date => recorded.GetValueOrDefault(date) ?? new WeeklyDay(date, 0, false)).ToArray();
+        var partial = snapshot.UnknownDateCount > 0 || days.Any(day => day.Partial)
+            || snapshot.ByTaskType.Any(group => group.TaskType is null)
+            || snapshot.ByProject.Any(group => group.ProjectName is null);
+        return new WeeklyStats(weekStart, total, days, snapshot.ByTaskType, snapshot.ByProject, partial, snapshot.UnknownDateCount);
+    }
 }

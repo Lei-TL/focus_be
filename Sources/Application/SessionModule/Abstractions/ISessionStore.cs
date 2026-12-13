@@ -35,4 +35,6 @@ public interface ISessionStore
 
     Task<SessionHistorySlice> ListSessionsAsync(Guid ownerId, SessionHistoryFilter filter,
         SessionHistoryPosition? after, CancellationToken ct);
+
+    Task<WeeklyStatsSnapshot> GetWeeklyStatsAsync(Guid ownerId, DateOnly first, DateOnly last, CancellationToken ct);
 }

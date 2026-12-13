@@ -43,6 +43,8 @@ public sealed class SessionTimeoutApplicationTests
 
     private sealed class FakeStore : ISessionStore
     {
+        public Task<WeeklyStatsSnapshot> GetWeeklyStatsAsync(Guid ownerId, DateOnly first, DateOnly last,
+            CancellationToken ct) => throw new NotSupportedException();
         public Task<SessionHistorySlice> ListSessionsAsync(Guid ownerId, SessionHistoryFilter filter,
             SessionHistoryPosition? after, CancellationToken ct) => throw new NotSupportedException();
         public Task<(SaveSessionNotesOutcome Outcome, SessionNotes? Notes)> TrySaveNotesAsync(

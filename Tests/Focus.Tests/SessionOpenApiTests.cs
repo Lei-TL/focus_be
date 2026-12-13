@@ -94,6 +94,40 @@ public sealed class SessionOpenApiTests
     }
 
     [Fact]
+    public async Task Weekly_stats_require_a_Monday_and_keep_unknown_credits_and_labels_nullable()
+    {
+        await using var app = BuildApp("Development");
+        using var document = JsonDocument.Parse(await GenerateNormalizedAsync(app));
+        var root = document.RootElement;
+        var get = root.GetProperty("paths").GetProperty("/stats/weekly").GetProperty("get");
+        var start = Assert.Single(get.GetProperty("parameters").EnumerateArray());
+        Assert.Equal("query", start.GetProperty("in").GetString());
+        Assert.Equal("weekStart", start.GetProperty("name").GetString());
+        Assert.True(start.GetProperty("required").GetBoolean());
+        Assert.Equal("date", start.GetProperty("schema").GetProperty("format").GetString());
+        Assert.Contains("Monday", start.GetProperty("description").GetString());
+        var schemas = root.GetProperty("components").GetProperty("schemas");
+        JsonElement Fields(string name) => schemas.GetProperty(name).GetProperty("properties");
+        var stats = Fields("WeeklyStats");
+        Assert.Equal("date", stats.GetProperty("weekStart").GetProperty("format").GetString());
+        Assert.Equal("date", Fields("WeeklyDay").GetProperty("date").GetProperty("format").GetString());
+        Assert.Equal(7, stats.GetProperty("days").GetProperty("minItems").GetInt32());
+        Assert.Equal(7, stats.GetProperty("days").GetProperty("maxItems").GetInt32());
+        Assert.Equal(0m, stats.GetProperty("unknownDateCount").GetProperty("minimum").GetDecimal());
+        Assert.Contains("including zero", stats.GetProperty("unknownDateCount").GetProperty("description").GetString());
+        foreach (var name in new[] { "WeeklyStats", "WeeklyDay", "WeeklyTaskType", "WeeklyProject" })
+        {
+            var credit = Fields(name).GetProperty("creditedSeconds");
+            Assert.Equal("int64", credit.GetProperty("format").GetString());
+            Assert.Equal(name is "WeeklyStats" or "WeeklyDay", credit.TryGetProperty("nullable", out var n) && n.GetBoolean());
+        }
+        var type = Fields("WeeklyTaskType").GetProperty("taskType");
+        Assert.True(type.GetProperty("nullable").GetBoolean());
+        Assert.Equal(Enum.GetNames<TaskType>(), type.GetProperty("enum").EnumerateArray().Select(v => v.GetString()));
+        Assert.True(Fields("WeeklyProject").GetProperty("projectName").GetProperty("nullable").GetBoolean());
+    }
+
+    [Fact]
     public async Task History_only_lists_closed_sessions_and_binds_the_paging_contract()
     {
         await using var app = BuildApp("Development");

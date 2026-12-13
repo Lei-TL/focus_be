@@ -36,6 +36,7 @@ public static class OpenApiContract
             [("SessionRead", "scoringStatus")] = typeof(ScoringStatus),
             [("SessionRead", "taskTypeAtScoring")] = typeof(TaskType),
             [("SessionHistoryItem", "taskTypeAtScoring")] = typeof(TaskType),
+            [("WeeklyTaskType", "taskType")] = typeof(TaskType),
             [("EndedSessionDetail", "taskTypeAtScoring")] = typeof(TaskType),
             [("TreeSession", "taskType")] = typeof(TaskType),
             [("CurrentSession", "status")] = typeof(SessionStatus),
@@ -64,6 +65,7 @@ public static class OpenApiContract
         new Dictionary<(string, string), (int, int)>
         {
             [("RecordSessionEventsRequest", "events")] = (1, 200),
+            [("WeeklyStats", "days")] = (7, 7),
         };
 
     // Độ dài chuỗi đơn giản theo validator (title dùng rule trim nên NSwag không đọc).
@@ -97,6 +99,10 @@ public static class OpenApiContract
         typeof(SessionNotes),
         typeof(SessionHistoryItem),
         typeof(SessionHistoryPage),
+        typeof(WeeklyStats),
+        typeof(WeeklyDay),
+        typeof(WeeklyTaskType),
+        typeof(WeeklyProject),
         typeof(CurrentSession),
         typeof(EndedSessionDetail),
         typeof(TreeSession),
