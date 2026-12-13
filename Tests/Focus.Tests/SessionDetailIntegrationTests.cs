@@ -43,10 +43,17 @@ public sealed class SessionDetailIntegrationTests(PostgresFixture fixture) : ICl
         // Không lộ userId/token/events; scoring chưa được tính khi Active.
         Assert.Equal(JsonValueKind.Null, body.GetProperty("effectiveSeconds").ValueKind);
         Assert.Equal("NotScored", body.GetProperty("scoringStatus").GetString());
+        Assert.Equal("unknown", body.GetProperty("treeStatus").GetString());
+        Assert.Equal("unknown", body.GetProperty("placement").GetString());
+        foreach (var key in new[] { "scoringLocalDate", "taskTypeAtScoring", "workItemTitleAtScoring",
+            "projectNameAtScoring", "dailyCapApplied" })
+            Assert.Equal(JsonValueKind.Null, body.GetProperty(key).ValueKind);
         Assert.Equal(
             new HashSet<string> { "sessionId", "workItemId", "status", "serverStartTime",
                 "serverEndTime", "plannedSeconds", "grossSeconds", "effectiveSeconds", "qualityScore",
-                "growthDelta", "creditedSeconds", "scoringStatus", "scoringFlags" },
+                "growthDelta", "creditedSeconds", "scoringStatus", "scoringFlags",
+                "scoringLocalDate", "treeStatus", "placement", "taskTypeAtScoring", "workItemTitleAtScoring",
+                "projectNameAtScoring", "dailyCapApplied" },
             body.EnumerateObject().Select(p => p.Name).ToHashSet());
     }
 
@@ -103,6 +110,8 @@ public sealed class SessionDetailIntegrationTests(PostgresFixture fixture) : ICl
         Assert.Equal(started, body.GetProperty("serverStartTime").GetDateTimeOffset());
         Assert.Equal(started, body.GetProperty("serverEndTime").GetDateTimeOffset());
         Assert.Equal(0, body.GetProperty("grossSeconds").GetInt32());
+        Assert.Equal("invalid", body.GetProperty("treeStatus").GetString());
+        Assert.False(body.GetProperty("dailyCapApplied").GetBoolean());
     }
 
     [Fact]
@@ -168,7 +177,12 @@ public sealed class SessionDetailIntegrationTests(PostgresFixture fixture) : ICl
     public async Task Detail_after_timeout_uses_worker_timestamp_not_get_time()
     {
         using var client = await AuthenticatedClientAsync();
-        var item = await CreateIdAsync(client, "Detail timeout");
+        using var created = await client.PostAsJsonAsync("/work-items", new
+        {
+            title = "Detail timeout", type = "Coding", complexity = "S", devContext = new { projectName = "Timeout" }
+        });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var item = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
         var sessionId = await StartIdAsync(client, item, plannedSeconds: PlannedSeconds);
 
         using (var scope = fixture.Factory.Services.CreateScope())
@@ -190,6 +204,13 @@ public sealed class SessionDetailIntegrationTests(PostgresFixture fixture) : ICl
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("Cancelled", body.GetProperty("status").GetString());
         Assert.Equal(PolicyEnd, body.GetProperty("serverEndTime").GetDateTimeOffset());
+        Assert.Equal("cancelled", body.GetProperty("treeStatus").GetString());
+        Assert.Equal("pending", body.GetProperty("placement").GetString());
+        Assert.Equal("Coding", body.GetProperty("taskTypeAtScoring").GetString());
+        Assert.Equal("Detail timeout", body.GetProperty("workItemTitleAtScoring").GetString());
+        Assert.Equal("Timeout", body.GetProperty("projectNameAtScoring").GetString());
+        Assert.False(body.GetProperty("dailyCapApplied").GetBoolean());
+        Assert.Equal("2026-01-01", body.GetProperty("scoringLocalDate").GetString());
         Assert.Equal(PlannedSeconds + 7200, body.GetProperty("grossSeconds").GetInt32());
         Assert.True(body.GetProperty("serverEndTime").GetDateTimeOffset() < DateTimeOffset.UtcNow);
     }

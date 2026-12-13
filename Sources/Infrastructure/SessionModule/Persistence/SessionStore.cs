@@ -42,7 +42,9 @@ public sealed class SessionStore(FocusDbContext db, IScoringConfigProvider? conf
             .Where(x => x.Id == sessionId && x.UserId == ownerId)
             .Select(x => new SessionReadSnapshot(x.Id, x.WorkItemId, x.Status, x.StartedAtServer,
                 x.EndedAtServer, x.PlannedSeconds, x.GrossSeconds, x.EffectiveSeconds,
-                x.QualityScore, x.GrowthDelta, x.CreditedSeconds, x.ScoringStatus, x.ScoringFlags))
+                x.QualityScore, x.GrowthDelta, x.CreditedSeconds, x.ScoringStatus, x.ScoringFlags,
+                new SessionTreeEvidence(x.ScoringLocalDate, x.TreeIsValid, x.TreeBranchAttached,
+                    x.TreeTaskType, x.TreeWorkItemTitle, x.TreeProjectName, x.DailyCapApplied)))
             .SingleOrDefaultAsync(ct);
 
     public async Task<(StartSessionOutcome Outcome, Session? Session, Guid ActiveSessionId)> TryStartAsync(
@@ -235,7 +237,8 @@ public sealed class SessionStore(FocusDbContext db, IScoringConfigProvider? conf
     private async Task ScoreAndCloseAsync(Session session, string timeZoneId, SessionStatus status,
         DateTimeOffset end, CancellationToken ct)
     {
-        var workItem = await db.WorkItems.FromSql($"SELECT * FROM work_items WHERE id = {session.WorkItemId} FOR UPDATE")
+        var workItem = await db.WorkItems
+            .FromSql($"SELECT * FROM work_items WHERE id = {session.WorkItemId} AND user_id = {session.UserId} FOR UPDATE")
             .SingleAsync(ct);
         ScoringConfig config;
         if (configProvider is not null)
@@ -257,12 +260,14 @@ public sealed class SessionStore(FocusDbContext db, IScoringConfigProvider? conf
         session.EffectiveSeconds = result.EffectiveSeconds;
         session.QualityScore = result.QualityScore;
         session.CreditedSeconds = credited;
+        session.DailyCapApplied = result.IsValidSession && credited < result.EffectiveSeconds;
         session.ScoringLocalDate = localDate;
         session.ScoringFlags = result.Flags;
         session.ScoringStatus = ScoringStatus.Scored;
         session.TreeIsValid = result.IsValidSession;
         session.TreeTaskType = workItem.Type;
         session.TreeBranchAttached = workItem.Status == WorkItemStatus.Done;
+        session.TreeProjectName = workItem.ProjectName;
         var owner = db.Users.Local.Single(x => x.Id == session.UserId);
         var month = new DateOnly(localDate.Year, localDate.Month, 1);
         var tree = await db.MonthlyTrees.SingleOrDefaultAsync(t => t.UserId == owner.Id && t.Month == month, ct);

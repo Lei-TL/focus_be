@@ -8,11 +8,12 @@ namespace Application.SessionModule.Contracts;
 public sealed record SessionRead(Guid SessionId, Guid WorkItemId, string Status,
     DateTimeOffset ServerStartTime, DateTimeOffset? ServerEndTime, int PlannedSeconds,
     int? GrossSeconds, int? EffectiveSeconds, double? QualityScore, double? GrowthDelta,
-    int? CreditedSeconds, string ScoringStatus, string[] ScoringFlags);
+    int? CreditedSeconds, string ScoringStatus, string[] ScoringFlags, DateOnly? ScoringLocalDate, string TreeStatus, string Placement,
+    string? TaskTypeAtScoring, string? WorkItemTitleAtScoring, string? ProjectNameAtScoring, bool? DailyCapApplied);
 
 // Projection store trả về: dữ liệu persisted thô, chưa quyết nullability theo trạng thái.
 public sealed record SessionReadSnapshot(Guid SessionId, Guid WorkItemId, SessionStatus Status,
     DateTimeOffset ServerStartTime, DateTimeOffset? ServerEndTime, int PlannedSeconds,
     int GrossSeconds, int EffectiveSeconds = 0, double QualityScore = 0, double GrowthDelta = 0,
     int? CreditedSeconds = null, ScoringStatus ScoringStatus = ScoringStatus.NotScored,
-    ScoringFlags ScoringFlags = ScoringFlags.None);
+    ScoringFlags ScoringFlags = ScoringFlags.None, SessionTreeEvidence Tree = default);

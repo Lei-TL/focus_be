@@ -21,6 +21,9 @@ public sealed class Session : BaseEntity
     public bool? TreeIsValid { get; set; }
     public TaskType? TreeTaskType { get; set; }
     public bool? TreeBranchAttached { get; set; }
+    public string? TreeProjectName { get; set; }
+    // Null for sessions scored before the cap decision was recorded.
+    public bool? DailyCapApplied { get; set; }
     public SessionStatus Status { get; set; } = SessionStatus.Active;
     public User User { get; set; } = null!;
     public WorkItem WorkItem { get; set; } = null!;

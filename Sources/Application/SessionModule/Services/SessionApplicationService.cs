@@ -30,12 +30,15 @@ public sealed class SessionApplicationService(ISessionStore store, TimeProvider 
         var snapshot = await store.GetSessionAsync(ownerId, sessionId, ct);
         if (snapshot is null) return null;
         var active = snapshot.Status == Domain.Enums.SessionStatus.Active;
+        var tree = active ? default : snapshot.Tree;
         return new SessionRead(snapshot.SessionId, snapshot.WorkItemId, snapshot.Status.ToString(),
             snapshot.ServerStartTime, active ? null : snapshot.ServerEndTime,
             snapshot.PlannedSeconds, active ? null : snapshot.GrossSeconds,
             active ? null : snapshot.EffectiveSeconds, active ? null : snapshot.QualityScore,
             active ? null : snapshot.GrowthDelta, snapshot.CreditedSeconds,
-            snapshot.ScoringStatus.ToString(), ScoreFlagNames.From(snapshot.ScoringFlags));
+            snapshot.ScoringStatus.ToString(), ScoreFlagNames.From(snapshot.ScoringFlags),
+            tree.LocalDate, tree.Status(snapshot.Status), tree.Placement, tree.Type?.ToString(),
+            tree.WorkItemTitle, tree.ProjectName, tree.DailyCapApplied(snapshot.ScoringStatus, snapshot.CreditedSeconds));
     }
 
     public async Task<(RecordEventsOutcome Outcome, RecordedEvents? Counts)> RecordEventsAsync(

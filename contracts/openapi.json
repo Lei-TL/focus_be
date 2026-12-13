@@ -194,6 +194,10 @@
             "nullable": true,
             "type": "integer"
           },
+          "dailyCapApplied": {
+            "nullable": true,
+            "type": "boolean"
+          },
           "effectiveSeconds": {
             "format": "int32",
             "type": "integer"
@@ -206,9 +210,21 @@
             "format": "double",
             "type": "number"
           },
+          "placement": {
+            "enum": [
+              "branch",
+              "pending",
+              "unknown"
+            ],
+            "type": "string"
+          },
           "plannedSeconds": {
             "format": "int32",
             "type": "integer"
+          },
+          "projectNameAtScoring": {
+            "nullable": true,
+            "type": "string"
           },
           "qualityScore": {
             "format": "double",
@@ -226,6 +242,11 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "scoringLocalDate": {
+            "format": "date",
+            "nullable": true,
+            "type": "string"
           },
           "scoringStatus": {
             "enum": [
@@ -254,8 +275,36 @@
             ],
             "type": "string"
           },
+          "taskTypeAtScoring": {
+            "enum": [
+              "Analysis",
+              "Design",
+              "Coding",
+              "Testing",
+              "Debugging",
+              "CodeReview",
+              "Refactor",
+              "Documentation",
+              "Learning"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "treeStatus": {
+            "enum": [
+              "valid",
+              "invalid",
+              "cancelled",
+              "unknown"
+            ],
+            "type": "string"
+          },
           "workItemId": {
             "format": "guid",
+            "type": "string"
+          },
+          "workItemTitleAtScoring": {
+            "nullable": true,
             "type": "string"
           }
         },
@@ -272,7 +321,14 @@
           "growthDelta",
           "creditedSeconds",
           "scoringStatus",
-          "scoringFlags"
+          "scoringFlags",
+          "scoringLocalDate",
+          "treeStatus",
+          "placement",
+          "taskTypeAtScoring",
+          "workItemTitleAtScoring",
+          "projectNameAtScoring",
+          "dailyCapApplied"
         ],
         "type": "object"
       },
@@ -580,6 +636,10 @@
             "nullable": true,
             "type": "integer"
           },
+          "dailyCapApplied": {
+            "nullable": true,
+            "type": "boolean"
+          },
           "effectiveSeconds": {
             "format": "int32",
             "nullable": true,
@@ -595,9 +655,21 @@
             "nullable": true,
             "type": "number"
           },
+          "placement": {
+            "enum": [
+              "branch",
+              "pending",
+              "unknown"
+            ],
+            "type": "string"
+          },
           "plannedSeconds": {
             "format": "int32",
             "type": "integer"
+          },
+          "projectNameAtScoring": {
+            "nullable": true,
+            "type": "string"
           },
           "qualityScore": {
             "format": "double",
@@ -616,6 +688,11 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "scoringLocalDate": {
+            "format": "date",
+            "nullable": true,
+            "type": "string"
           },
           "scoringStatus": {
             "enum": [
@@ -645,8 +722,36 @@
             ],
             "type": "string"
           },
+          "taskTypeAtScoring": {
+            "enum": [
+              "Analysis",
+              "Design",
+              "Coding",
+              "Testing",
+              "Debugging",
+              "CodeReview",
+              "Refactor",
+              "Documentation",
+              "Learning"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "treeStatus": {
+            "enum": [
+              "valid",
+              "invalid",
+              "cancelled",
+              "unknown"
+            ],
+            "type": "string"
+          },
           "workItemId": {
             "format": "guid",
+            "type": "string"
+          },
+          "workItemTitleAtScoring": {
+            "nullable": true,
             "type": "string"
           }
         },
@@ -663,7 +768,14 @@
           "growthDelta",
           "creditedSeconds",
           "scoringStatus",
-          "scoringFlags"
+          "scoringFlags",
+          "scoringLocalDate",
+          "treeStatus",
+          "placement",
+          "taskTypeAtScoring",
+          "workItemTitleAtScoring",
+          "projectNameAtScoring",
+          "dailyCapApplied"
         ],
         "type": "object"
       },
@@ -791,12 +903,23 @@
             "nullable": true,
             "type": "integer"
           },
+          "dailyCapApplied": {
+            "nullable": true,
+            "type": "boolean"
+          },
           "effectiveSeconds": {
             "format": "int32",
             "type": "integer"
           },
           "flags": {
             "items": {
+              "enum": [
+                "MissingHeartbeat",
+                "IncompleteHeartbeat",
+                "OutOfRangeEvent",
+                "AmbiguousEventOrder",
+                "SuspiciousTimestamp"
+              ],
               "type": "string"
             },
             "type": "array"
@@ -818,6 +941,15 @@
             "type": "string"
           },
           "placement": {
+            "enum": [
+              "branch",
+              "pending",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "projectNameAtScoring": {
+            "nullable": true,
             "type": "string"
           },
           "qualityScore": {
@@ -825,15 +957,37 @@
             "nullable": true,
             "type": "number"
           },
+          "serverStartTime": {
+            "format": "date-time",
+            "type": "string"
+          },
           "status": {
+            "enum": [
+              "valid",
+              "invalid",
+              "cancelled",
+              "unknown"
+            ],
             "type": "string"
           },
           "taskType": {
+            "enum": [
+              "Analysis",
+              "Design",
+              "Coding",
+              "Testing",
+              "Debugging",
+              "CodeReview",
+              "Refactor",
+              "Documentation",
+              "Learning"
+            ],
             "nullable": true,
             "type": "string"
           }
         },
         "required": [
+          "serverStartTime",
           "id",
           "localDate",
           "status",
@@ -844,7 +998,9 @@
           "creditedSeconds",
           "growthDelta",
           "taskType",
-          "flags"
+          "flags",
+          "projectNameAtScoring",
+          "dailyCapApplied"
         ],
         "type": "object"
       },

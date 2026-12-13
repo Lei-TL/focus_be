@@ -176,6 +176,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("credited_seconds");
 
+                    b.Property<bool?>("DailyCapApplied")
+                        .HasColumnType("boolean")
+                        .HasColumnName("daily_cap_applied");
+
                     b.Property<int>("EffectiveSeconds")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
@@ -237,6 +241,11 @@ namespace Infrastructure.Migrations
                     b.Property<bool?>("TreeIsValid")
                         .HasColumnType("boolean")
                         .HasColumnName("tree_is_valid");
+
+                    b.Property<string>("TreeProjectName")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("tree_project_name");
 
                     b.Property<int?>("TreeTaskType")
                         .HasColumnType("integer")

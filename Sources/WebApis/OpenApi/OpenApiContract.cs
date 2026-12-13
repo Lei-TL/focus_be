@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Application.MonthlyTreeModule.Contracts;
 using Application.SessionModule.Contracts;
 using Application.UserModule.Contracts;
 using Application.WorkItemModule.Contracts;
@@ -33,6 +34,9 @@ public static class OpenApiContract
             [("SessionDetail", "status")] = typeof(SessionStatus),
             [("SessionRead", "status")] = typeof(SessionStatus),
             [("SessionRead", "scoringStatus")] = typeof(ScoringStatus),
+            [("SessionRead", "taskTypeAtScoring")] = typeof(TaskType),
+            [("EndedSessionDetail", "taskTypeAtScoring")] = typeof(TaskType),
+            [("TreeSession", "taskType")] = typeof(TaskType),
             [("CurrentSession", "status")] = typeof(SessionStatus),
             [("EndedSessionDetail", "status")] = typeof(SessionStatus),
             [("EndedSessionDetail", "scoringStatus")] = typeof(ScoringStatus),
@@ -87,6 +91,7 @@ public static class OpenApiContract
         typeof(SessionRead),
         typeof(CurrentSession),
         typeof(EndedSessionDetail),
+        typeof(TreeSession),
         typeof(RecordedEvents),
     ];
 

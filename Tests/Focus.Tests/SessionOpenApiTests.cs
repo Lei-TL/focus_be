@@ -70,6 +70,30 @@ public sealed class SessionOpenApiTests
     }
 
     [Fact]
+    public async Task Scoring_evidence_is_explicit_even_when_it_is_unknown()
+    {
+        await using var app = BuildApp("Development");
+        using var document = JsonDocument.Parse(await GenerateNormalizedAsync(app));
+        var schemas = document.RootElement.GetProperty("components").GetProperty("schemas");
+        foreach (var name in new[] { "SessionRead", "EndedSessionDetail", "TreeSession" })
+        {
+            var props = schemas.GetProperty(name).GetProperty("properties");
+            var status = props.GetProperty(name == "TreeSession" ? "status" : "treeStatus");
+            Assert.Equal(new[] { "valid", "invalid", "cancelled", "unknown" },
+                status.GetProperty("enum").EnumerateArray().Select(e => e.GetString()));
+            Assert.Equal(new[] { "branch", "pending", "unknown" },
+                props.GetProperty("placement").GetProperty("enum").EnumerateArray().Select(e => e.GetString()));
+            Assert.Equal("date-time", props.GetProperty("serverStartTime").GetProperty("format").GetString());
+            foreach (var field in new[] { "dailyCapApplied", "projectNameAtScoring", "workItemTitleAtScoring" })
+                Assert.True(props.GetProperty(field).GetProperty("nullable").GetBoolean());
+            if (name == "TreeSession") continue;
+            var date = props.GetProperty("scoringLocalDate");
+            Assert.Equal("date", date.GetProperty("format").GetString());
+            Assert.True(date.GetProperty("nullable").GetBoolean());
+        }
+    }
+
+    [Fact]
     public async Task Scoring_response_schema_exposes_supported_statuses_and_flags()
     {
         await using var app = BuildApp("Development");

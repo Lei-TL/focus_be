@@ -38,7 +38,14 @@ public sealed class ContractDocumentProcessor : IDocumentProcessor
                 ApplyEnum(propertySchema, Enum.GetNames(enumType));
             else if (schemaName == "EndSessionRequest" && propertyName == "reason")
                 ApplyEnum(propertySchema, OpenApiContract.EndReasonValues());
-            else if (schemaName is "SessionRead" or "EndedSessionDetail" && propertyName == "scoringFlags")
+            else if ((schemaName is "SessionRead" or "EndedSessionDetail" && propertyName == "treeStatus")
+                     || (schemaName is "TreeSession" or "TreeCluster" && propertyName == "status"))
+                ApplyEnum(propertySchema, ["valid", "invalid", "cancelled", "unknown"]);
+            else if (schemaName is "SessionRead" or "EndedSessionDetail" or "TreeSession" or "TreeCluster"
+                     && propertyName == "placement")
+                ApplyEnum(propertySchema, ["branch", "pending", "unknown"]);
+            else if ((schemaName is "SessionRead" or "EndedSessionDetail" && propertyName == "scoringFlags")
+                     || (schemaName == "TreeSession" && propertyName == "flags"))
                 ApplyEnum(propertySchema.Item ?? throw new InvalidOperationException("Scoring flags must be an array."), Enum.GetNames<Domain.Enums.ScoringFlags>()
                     .Where(name => name != nameof(Domain.Enums.ScoringFlags.None)).ToArray());
 
