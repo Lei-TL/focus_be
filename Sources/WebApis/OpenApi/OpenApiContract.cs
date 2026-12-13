@@ -66,6 +66,11 @@ public static class OpenApiContract
         {
             [("CreateWorkItemRequest", "title")] = (1, 200),
             [("UpdateWorkItemRequest", "title")] = (1, 200),
+            [("WorkItemDevContextInput", "projectName")] = (0, 120),
+            [("WorkItemDevContextInput", "issueKey")] = (0, 64),
+            [("WorkItemDevContextInput", "branchName")] = (0, 255),
+            [("WorkItemDevContextInput", "filePath")] = (0, 512),
+            [("WorkItemDevContextInput", "nextAction")] = (0, 500),
         };
 
     // DTO response (Application) để test đối chiếu required và schema name.
@@ -74,6 +79,7 @@ public static class OpenApiContract
         typeof(UserProfile),
         typeof(TokenPair),
         typeof(WorkItemDetail),
+        typeof(WorkItemDevContext),
         typeof(WorkItemDetailWithLinks),
         typeof(PagedResult<WorkItemDetail>),
         typeof(DependencyDetail),
@@ -87,6 +93,7 @@ public static class OpenApiContract
     public static string JsonName(string propertyName) => JsonNamingPolicy.CamelCase.ConvertName(propertyName);
 
     public static bool IsRequestType(Type type) =>
+        type == typeof(WorkItemDevContextInput) ||
         type.Namespace is { } ns && ns.StartsWith("WebApis.Endpoints", StringComparison.Ordinal);
 
     public static bool IsAuthoredType(Type type) =>

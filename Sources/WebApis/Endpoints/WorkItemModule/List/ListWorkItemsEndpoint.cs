@@ -24,7 +24,7 @@ public sealed class ListWorkItemsEndpoint(WorkItemApplicationService service, IC
     {
         if (current.UserId is not Guid ownerId) return Results.Unauthorized();
         var result = await service.ListAsync(WorkItemFilter.FromRaw(request.Status, request.Type,
-            request.Page, request.PageSize), ownerId, ct);
+            request.Page, request.PageSize, request.Q, request.ProjectName), ownerId, ct);
         return Results.Ok(result);
     }
 }

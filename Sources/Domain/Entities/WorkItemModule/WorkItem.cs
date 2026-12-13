@@ -6,6 +6,12 @@ public sealed class WorkItem : BaseEntity
     public Guid UserId { get; set; }
     public string Title { get; set; } = string.Empty;
     public string? Description { get; set; }
+    public string? ProjectName { get; set; }
+    public string? IssueKey { get; set; }
+    public string? BranchName { get; set; }
+    public string? FilePath { get; set; }
+    public string? NextAction { get; set; }
+    public int ContextVersion { get; set; }
     public TaskType Type { get; set; }
     public Complexity Complexity { get; set; }
     public DateTimeOffset? Deadline { get; set; }

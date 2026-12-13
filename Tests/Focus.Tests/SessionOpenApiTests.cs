@@ -32,6 +32,44 @@ public sealed class SessionOpenApiTests
     ];
 
     [Fact]
+    public async Task WorkItem_context_is_optional_on_write_but_always_returned_on_read()
+    {
+        await using var app = BuildApp("Development");
+        using var document = JsonDocument.Parse(await GenerateNormalizedAsync(app));
+        var root = document.RootElement;
+        var schemas = root.GetProperty("components").GetProperty("schemas");
+        var paths = root.GetProperty("paths");
+        var queries = paths.GetProperty("/work-items").GetProperty("get").GetProperty("parameters")
+            .EnumerateArray().ToDictionary(p => p.GetProperty("name").GetString()!);
+        foreach (var key in new[] { "q", "projectName" })
+        {
+            Assert.Contains(key, queries.Keys);
+            Assert.False(queries[key].TryGetProperty("required", out var value) && value.GetBoolean());
+        }
+        Assert.Equal(120, queries["projectName"].GetProperty("schema").GetProperty("maxLength").GetInt32());
+        Assert.True(paths.GetProperty("/work-items/{id}").GetProperty("put").GetProperty("responses")
+            .TryGetProperty("409", out _));
+        foreach (var name in new[] { "CreateWorkItemRequest", "UpdateWorkItemRequest" })
+        {
+            var schema = schemas.GetProperty(name);
+            var required = schema.GetProperty("required").EnumerateArray().Select(p => p.GetString()).ToArray();
+            Assert.DoesNotContain("devContext", required);
+            Assert.DoesNotContain("contextVersion", required);
+            var context = schema.GetProperty("properties").GetProperty("devContext");
+            if (context.TryGetProperty("oneOf", out var oneOf)) context = oneOf[0];
+            var dto = schemas.GetProperty(context.GetProperty("$ref").GetString()!.Split('/').Last());
+            Assert.False(dto.TryGetProperty("required", out var fields) && fields.GetArrayLength() > 0);
+            var properties = dto.GetProperty("properties");
+            foreach (var (field, max) in new[] { ("projectName", 120), ("issueKey", 64),
+                         ("branchName", 255), ("filePath", 512), ("nextAction", 500) })
+            {
+                Assert.Equal(max, properties.GetProperty(field).GetProperty("maxLength").GetInt32());
+                Assert.True(properties.GetProperty(field).GetProperty("nullable").GetBoolean());
+            }
+        }
+    }
+
+    [Fact]
     public async Task Scoring_response_schema_exposes_supported_statuses_and_flags()
     {
         await using var app = BuildApp("Development");

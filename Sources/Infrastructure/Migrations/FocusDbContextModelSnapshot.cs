@@ -388,6 +388,11 @@ namespace Infrastructure.Migrations
                         .HasDefaultValue(0)
                         .HasColumnName("actual_seconds");
 
+                    b.Property<string>("BranchName")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("branch_name");
+
                     b.Property<DateTimeOffset?>("ClosedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("closed_at");
@@ -395,6 +400,12 @@ namespace Infrastructure.Migrations
                     b.Property<int>("Complexity")
                         .HasColumnType("integer")
                         .HasColumnName("complexity");
+
+                    b.Property<int>("ContextVersion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("context_version");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -408,6 +419,26 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(5000)
                         .HasColumnType("character varying(5000)")
                         .HasColumnName("description");
+
+                    b.Property<string>("FilePath")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("file_path");
+
+                    b.Property<string>("IssueKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("issue_key");
+
+                    b.Property<string>("NextAction")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("next_action");
+
+                    b.Property<string>("ProjectName")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("project_name");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer")

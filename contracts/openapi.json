@@ -55,6 +55,14 @@
             "nullable": true,
             "type": "string"
           },
+          "devContext": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WorkItemDevContextInput"
+              }
+            ]
+          },
           "title": {
             "maxLength": 200,
             "minLength": 1,
@@ -878,6 +886,12 @@
             "nullable": false,
             "type": "string"
           },
+          "contextVersion": {
+            "format": "int32",
+            "minimum": 0.0,
+            "nullable": true,
+            "type": "integer"
+          },
           "deadline": {
             "format": "date-time",
             "nullable": true,
@@ -888,6 +902,14 @@
             "minLength": 0,
             "nullable": true,
             "type": "string"
+          },
+          "devContext": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WorkItemDevContextInput"
+              }
+            ]
           },
           "title": {
             "maxLength": 200,
@@ -986,89 +1008,9 @@
             ],
             "type": "string"
           },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "deadline": {
-            "format": "date-time",
-            "nullable": true,
-            "type": "string"
-          },
-          "description": {
-            "nullable": true,
-            "type": "string"
-          },
-          "id": {
-            "format": "guid",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "Open",
-              "Done",
-              "Archived"
-            ],
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "type": {
-            "enum": [
-              "Analysis",
-              "Design",
-              "Coding",
-              "Testing",
-              "Debugging",
-              "CodeReview",
-              "Refactor",
-              "Documentation",
-              "Learning"
-            ],
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "userEstimateMinutes": {
+          "contextVersion": {
             "format": "int32",
-            "nullable": true,
             "type": "integer"
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "description",
-          "type",
-          "complexity",
-          "deadline",
-          "status",
-          "userEstimateMinutes",
-          "closedAt",
-          "createdAt",
-          "updatedAt"
-        ],
-        "type": "object"
-      },
-      "WorkItemDetailWithLinks": {
-        "additionalProperties": false,
-        "properties": {
-          "closedAt": {
-            "format": "date-time",
-            "nullable": true,
-            "type": "string"
-          },
-          "complexity": {
-            "enum": [
-              "S",
-              "M",
-              "L",
-              "XL"
-            ],
-            "type": "string"
           },
           "createdAt": {
             "format": "date-time",
@@ -1079,16 +1021,17 @@
             "nullable": true,
             "type": "string"
           },
-          "dependsOnWorkItemIds": {
-            "items": {
-              "format": "guid",
-              "type": "string"
-            },
-            "type": "array"
-          },
           "description": {
             "nullable": true,
             "type": "string"
+          },
+          "devContext": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WorkItemDevContext"
+              }
+            ]
           },
           "id": {
             "format": "guid",
@@ -1141,8 +1084,184 @@
           "closedAt",
           "createdAt",
           "updatedAt",
-          "dependsOnWorkItemIds"
+          "devContext",
+          "contextVersion"
         ],
+        "type": "object"
+      },
+      "WorkItemDetailWithLinks": {
+        "additionalProperties": false,
+        "properties": {
+          "closedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "complexity": {
+            "enum": [
+              "S",
+              "M",
+              "L",
+              "XL"
+            ],
+            "type": "string"
+          },
+          "contextVersion": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "deadline": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "dependsOnWorkItemIds": {
+            "items": {
+              "format": "guid",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "devContext": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WorkItemDevContext"
+              }
+            ]
+          },
+          "id": {
+            "format": "guid",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "Open",
+              "Done",
+              "Archived"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "Analysis",
+              "Design",
+              "Coding",
+              "Testing",
+              "Debugging",
+              "CodeReview",
+              "Refactor",
+              "Documentation",
+              "Learning"
+            ],
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "userEstimateMinutes": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "type",
+          "complexity",
+          "deadline",
+          "status",
+          "userEstimateMinutes",
+          "closedAt",
+          "createdAt",
+          "updatedAt",
+          "dependsOnWorkItemIds",
+          "devContext",
+          "contextVersion"
+        ],
+        "type": "object"
+      },
+      "WorkItemDevContext": {
+        "additionalProperties": false,
+        "properties": {
+          "branchName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "filePath": {
+            "nullable": true,
+            "type": "string"
+          },
+          "issueKey": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nextAction": {
+            "nullable": true,
+            "type": "string"
+          },
+          "projectName": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectName",
+          "issueKey",
+          "branchName",
+          "filePath",
+          "nextAction"
+        ],
+        "type": "object"
+      },
+      "WorkItemDevContextInput": {
+        "additionalProperties": false,
+        "properties": {
+          "branchName": {
+            "maxLength": 255,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          },
+          "filePath": {
+            "maxLength": 512,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          },
+          "issueKey": {
+            "maxLength": 64,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          },
+          "nextAction": {
+            "maxLength": 500,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          },
+          "projectName": {
+            "maxLength": 120,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          }
+        },
         "type": "object"
       }
     },
@@ -1747,6 +1866,26 @@
             }
           },
           {
+            "description": "Literal substring of the work item title or issue key, ignoring case",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "maxLength": 200,
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exact project name, ignoring case",
+            "in": "query",
+            "name": "projectName",
+            "schema": {
+              "maxLength": 120,
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
             "description": "Page number (default 1, minimum 1)",
             "in": "query",
             "name": "page",
@@ -1987,6 +2126,9 @@
           },
           "404": {
             "description": "Not Found"
+          },
+          "409": {
+            "description": "Development context was changed by another edit"
           }
         },
         "security": [

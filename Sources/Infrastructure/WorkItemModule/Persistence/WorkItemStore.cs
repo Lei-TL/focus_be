@@ -18,21 +18,35 @@ public sealed class WorkItemStore(FocusDbContext db) : IWorkItemStore
     }
 
     public async Task<(IReadOnlyList<WorkItem> Items, int TotalCount)> ListAsync(Guid ownerId,
-        WorkItemStatus? status, TaskType? type, int page, int pageSize, CancellationToken ct)
+        WorkItemFilter filter, CancellationToken ct)
     {
         var query = db.WorkItems.AsNoTracking().Where(x => x.UserId == ownerId);
-        if (status.HasValue) query = query.Where(x => x.Status == status.Value);
-        if (type.HasValue) query = query.Where(x => x.Type == type.Value);
+        if (filter.Status.HasValue) query = query.Where(x => x.Status == filter.Status.Value);
+        if (filter.Type.HasValue) query = query.Where(x => x.Type == filter.Type.Value);
+        if (filter.Q is not null)
+        {
+            var pattern = $"%{EscapePattern(filter.Q)}%";
+            query = query.Where(x => EF.Functions.ILike(x.Title, pattern, @"\") ||
+                (x.IssueKey != null && EF.Functions.ILike(x.IssueKey, pattern, @"\")));
+        }
+        if (filter.ProjectName is not null)
+        {
+            var project = EscapePattern(filter.ProjectName);
+            query = query.Where(x => x.ProjectName != null && EF.Functions.ILike(x.ProjectName, project, @"\"));
+        }
         var total = await query.CountAsync(ct);
         // Offset tính bằng Int64: page lớn nhân pageSize có thể tràn Int32
         // (âm → lỗi OFFSET của PostgreSQL, wrap 0 → lặp trang đầu).
         // Vượt tổng số bản ghi thì trả rỗng trước khi ép về Int32 cho Skip.
-        long offset = (long)(page - 1) * pageSize;
+        long offset = (long)(filter.Page - 1) * filter.PageSize;
         if (offset > total) return ([], total);
         var items = await query.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
-            .Skip((int)offset).Take(pageSize).ToListAsync(ct);
+            .Skip((int)offset).Take(filter.PageSize).ToListAsync(ct);
         return (items, total);
     }
+
+    private static string EscapePattern(string value) =>
+        value.Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_");
 
     public async Task<(WorkItem? Item, IReadOnlyList<Guid> DependsOnIds)> FindAsync(Guid ownerId, Guid id, CancellationToken ct)
     {
@@ -48,15 +62,18 @@ public sealed class WorkItemStore(FocusDbContext db) : IWorkItemStore
         return (item, dependsOn);
     }
 
-    public async Task<WorkItem?> UpdateAsync(Guid ownerId, Guid id, Action<WorkItem> apply, CancellationToken ct)
+    public async Task<(UpdateWorkItemOutcome Outcome, WorkItem? Item)> UpdateAsync(
+        Guid ownerId, Guid id, int? expectedContextVersion, Action<WorkItem> apply, CancellationToken ct)
     {
         // Serialize status/type changes with start and scoring's owner-first lock.
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         var owner = await db.Users.FromSql($"SELECT * FROM users WHERE id = {ownerId} FOR UPDATE")
             .SingleOrDefaultAsync(ct);
-        if (owner is null) return null;
+        if (owner is null) return (UpdateWorkItemOutcome.NotFound, null);
         var item = await db.WorkItems.SingleOrDefaultAsync(x => x.Id == id && x.UserId == ownerId, ct);
-        if (item is null) return null;
+        if (item is null) return (UpdateWorkItemOutcome.NotFound, null);
+        if (expectedContextVersion.HasValue && item.ContextVersion != expectedContextVersion.Value)
+            return (UpdateWorkItemOutcome.ContextConflict, null);
         await db.Database.ExecuteSqlRawAsync("SELECT set_config('focus.monthly_tree_writer', '1', true)", ct);
         var previousStatus = item.Status;
         apply(item);
@@ -86,7 +103,7 @@ public sealed class WorkItemStore(FocusDbContext db) : IWorkItemStore
         }
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
-        return item;
+        return (UpdateWorkItemOutcome.Updated, item);
     }
 
     public async Task<AddDependencyOutcome> TryAddDependencyAsync(Guid ownerId, Guid workItemId, Guid dependsOnId, CancellationToken ct)

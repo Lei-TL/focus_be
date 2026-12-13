@@ -25,7 +25,7 @@ public sealed class CreateWorkItemEndpoint(WorkItemApplicationService service, I
         if (current.UserId is not Guid ownerId) return Results.Unauthorized();
         var detail = await service.CreateAsync(CreateWorkItem.FromRaw(request.Title,
             request.Description, request.Type!, request.Complexity!, request.Deadline,
-            request.UserEstimateMinutes), ownerId, ct);
+            request.UserEstimateMinutes, request.DevContext), ownerId, ct);
         return Results.Created($"/work-items/{detail.Id}", detail);
     }
 }

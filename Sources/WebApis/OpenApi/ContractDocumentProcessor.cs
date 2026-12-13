@@ -61,6 +61,11 @@ public sealed class ContractDocumentProcessor : IDocumentProcessor
         {
             foreach (var (status, response) in operation.Responses)
             {
+                if (status == "409" && path == "/work-items/{id}" && method == OpenApiOperationMethod.Put)
+                {
+                    response.Description = "Development context was changed by another edit";
+                    continue;
+                }
                 if (!string.IsNullOrEmpty(response.Description))
                     continue;
                 response.Description = status == "409" && ConflictDescriptions.TryGetValue(path, out var conflict)
@@ -81,6 +86,14 @@ public sealed class ContractDocumentProcessor : IDocumentProcessor
                 continue;
             switch (parameter.Name)
             {
+                case "q":
+                    parameter.Description = "Literal substring of the work item title or issue key, ignoring case";
+                    parameter.Schema.MaxLength = 200;
+                    break;
+                case "projectName":
+                    parameter.Description = "Exact project name, ignoring case";
+                    parameter.Schema.MaxLength = 120;
+                    break;
                 case "status":
                     parameter.Description = "Filter by work item status (default: all)";
                     ApplyEnum(parameter.Schema, Enum.GetNames<WorkItemStatus>());

@@ -68,10 +68,11 @@ public sealed class WorkItemApplicationTests
         };
         store.Tracked = existing;
 
-        var detail = await Service.UpdateAsync(new UpdateWorkItem("  New  ", null,
+        var (outcome, detail) = await Service.UpdateAsync(new UpdateWorkItem("  New  ", null,
             TaskType.Refactor, Complexity.XL, DateTimeOffset.UtcNow.AddDays(-2), null),
             ownerId, existing.Id, default);
 
+        Assert.Equal(UpdateWorkItemOutcome.Updated, outcome);
         Assert.NotNull(detail);
         Assert.Equal("New", detail.Title);
         Assert.Null(detail.Description);
@@ -83,12 +84,14 @@ public sealed class WorkItemApplicationTests
     }
 
     [Fact]
-    public async Task Update_missing_item_returns_null()
+    public async Task Update_missing_item_returns_not_found()
     {
         store.Tracked = null;
-        Assert.Null(await Service.UpdateAsync(new UpdateWorkItem("T", null,
+        var (outcome, detail) = await Service.UpdateAsync(new UpdateWorkItem("T", null,
             TaskType.Coding, Complexity.S, null, null), Guid.CreateVersion7(),
-            Guid.CreateVersion7(), default));
+            Guid.CreateVersion7(), default);
+        Assert.Equal(UpdateWorkItemOutcome.NotFound, outcome);
+        Assert.Null(detail);
     }
 
     // initial, initialClosedAt, target, expected: "now" | "old" | "null".
@@ -238,11 +241,11 @@ public sealed class WorkItemApplicationTests
             return Task.CompletedTask;
         }
         public Task<(IReadOnlyList<WorkItem> Items, int TotalCount)> ListAsync(Guid ownerId,
-            WorkItemStatus? status, TaskType? type, int page, int pageSize, CancellationToken ct)
+            WorkItemFilter filter, CancellationToken ct)
         {
             ListedOwner = ownerId;
-            ListedStatus = status;
-            ListedType = type;
+            ListedStatus = filter.Status;
+            ListedType = filter.Type;
             IReadOnlyList<WorkItem> items =
             [
                 new() { Title = "A", UserId = ownerId },
@@ -252,12 +255,16 @@ public sealed class WorkItemApplicationTests
         }
         public Task<(WorkItem? Item, IReadOnlyList<Guid> DependsOnIds)> FindAsync(Guid ownerId, Guid id, CancellationToken ct) =>
             Task.FromResult<(WorkItem?, IReadOnlyList<Guid>)>(Found);
-        public Task<WorkItem?> UpdateAsync(Guid ownerId, Guid id, Action<WorkItem> apply, CancellationToken ct)
+        public Task<(UpdateWorkItemOutcome Outcome, WorkItem? Item)> UpdateAsync(Guid ownerId, Guid id,
+            int? expectedContextVersion, Action<WorkItem> apply, CancellationToken ct)
         {
-            if (Tracked is null) return Task.FromResult<WorkItem?>(null);
+            if (Tracked is null)
+                return Task.FromResult((UpdateWorkItemOutcome.NotFound, (WorkItem?)null));
+            if (expectedContextVersion.HasValue && Tracked.ContextVersion != expectedContextVersion.Value)
+                return Task.FromResult((UpdateWorkItemOutcome.ContextConflict, (WorkItem?)null));
             UpdatedId = id;
             apply(Tracked);
-            return Task.FromResult<WorkItem?>(Tracked);
+            return Task.FromResult((UpdateWorkItemOutcome.Updated, (WorkItem?)Tracked));
         }
         public bool AddDependencyCalled;
         public AddDependencyOutcome DependencyOutcome = AddDependencyOutcome.Added;
