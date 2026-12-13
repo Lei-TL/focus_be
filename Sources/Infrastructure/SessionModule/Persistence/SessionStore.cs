@@ -39,13 +39,61 @@ public sealed class SessionStore(FocusDbContext db, IScoringConfigProvider? conf
     public async Task<SessionReadSnapshot?> GetSessionAsync(Guid ownerId, Guid sessionId,
         CancellationToken ct) =>
         await db.Sessions.AsNoTracking()
-            .Where(x => x.Id == sessionId && x.UserId == ownerId)
+            .Where(x => x.Id == sessionId && x.UserId == ownerId && x.WorkItem.UserId == ownerId)
             .Select(x => new SessionReadSnapshot(x.Id, x.WorkItemId, x.Status, x.StartedAtServer,
-                x.EndedAtServer, x.PlannedSeconds, x.GrossSeconds, x.EffectiveSeconds,
+                x.EndedAtServer, x.PlannedSeconds, x.GrossSeconds,
+                new SessionNotes(x.QuickNote, x.Done, x.NextAction, x.NotesVersion, x.WorkItem.ContextVersion),
+                x.EffectiveSeconds,
                 x.QualityScore, x.GrowthDelta, x.CreditedSeconds, x.ScoringStatus, x.ScoringFlags,
                 new SessionTreeEvidence(x.ScoringLocalDate, x.TreeIsValid, x.TreeBranchAttached,
                     x.TreeTaskType, x.TreeWorkItemTitle, x.TreeProjectName, x.DailyCapApplied)))
             .SingleOrDefaultAsync(ct);
+
+    public async Task<(SaveSessionNotesOutcome Outcome, SessionNotes? Notes)> TrySaveNotesAsync(
+        Guid ownerId, Guid sessionId, SaveSessionNotes command, CancellationToken ct)
+    {
+        // Cùng thứ tự khóa với End và sửa công việc. Phiên mới không thể kết thúc giữa lúc kiểm tra và ghi.
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        var owner = await db.Users.FromSql($"SELECT * FROM users WHERE id = {ownerId} FOR UPDATE")
+            .SingleOrDefaultAsync(ct);
+        if (owner is null) return (SaveSessionNotesOutcome.NotFound, null);
+        var session = await db.Sessions
+            .FromSql($"SELECT * FROM sessions WHERE id = {sessionId} AND user_id = {ownerId} FOR UPDATE")
+            .SingleOrDefaultAsync(ct);
+        if (session is null) return (SaveSessionNotesOutcome.NotFound, null);
+        var item = await db.WorkItems.SingleOrDefaultAsync(
+            x => x.Id == session.WorkItemId && x.UserId == ownerId, ct);
+        if (item is null) return (SaveSessionNotesOutcome.NotFound, null);
+
+        var isLatest = !command.NextAction.HasValue || sessionId == await db.Sessions.AsNoTracking()
+            .Where(x => x.UserId == ownerId && x.WorkItemId == item.Id && x.Status == SessionStatus.Completed)
+            .OrderByDescending(x => x.EndedAtServer).ThenByDescending(x => x.Id)
+            .Select(x => x.Id).FirstOrDefaultAsync(ct);
+        var current = new SessionNotes(session.QuickNote, session.Done, session.NextAction,
+            session.NotesVersion, item.ContextVersion);
+        var notes = SessionNotesPolicy.Resolve(command, current, session.Status, isLatest, item.NextAction,
+            session.HandoffSourceVersion, session.HandoffSourceContextVersion);
+        if (notes is null) return (SaveSessionNotesOutcome.Conflict, null);
+        if (notes == current) return (SaveSessionNotesOutcome.Saved, current);
+
+        session.QuickNote = notes.QuickNote;
+        session.Done = notes.Done;
+        session.NextAction = notes.NextAction;
+        session.NotesVersion = notes.Version;
+        if (command.NextAction.HasValue)
+        {
+            session.HandoffSourceVersion = command.Version;
+            session.HandoffSourceContextVersion = command.ContextVersion;
+        }
+        if (notes.ContextVersion != item.ContextVersion)
+        {
+            item.NextAction = notes.NextAction;
+            item.ContextVersion = notes.ContextVersion;
+        }
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return (SaveSessionNotesOutcome.Saved, notes);
+    }
 
     public async Task<(StartSessionOutcome Outcome, Session? Session, Guid ActiveSessionId)> TryStartAsync(
         Guid ownerId, Guid workItemId, int plannedSeconds, DateTimeOffset startedAt, CancellationToken ct)

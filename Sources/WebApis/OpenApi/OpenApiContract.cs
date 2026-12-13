@@ -54,6 +54,7 @@ public static class OpenApiContract
         new Dictionary<string, string[]>
         {
             ["StartSessionRequest"] = ["WorkItemId"],
+            ["SaveSessionNotesRequest"] = ["Version"],
             ["SessionEventInput"] = ["ClientEventId", "Type", "Source", "ClientTs"],
         };
 
@@ -75,6 +76,9 @@ public static class OpenApiContract
             [("WorkItemDevContextInput", "branchName")] = (0, 255),
             [("WorkItemDevContextInput", "filePath")] = (0, 512),
             [("WorkItemDevContextInput", "nextAction")] = (0, 500),
+            [("SaveSessionNotesRequest", "quickNote")] = (0, 2000),
+            [("SaveSessionNotesRequest", "done")] = (0, 2000),
+            [("SaveSessionNotesRequest", "nextAction")] = (0, 500),
         };
 
     // DTO response (Application) để test đối chiếu required và schema name.
@@ -89,6 +93,7 @@ public static class OpenApiContract
         typeof(DependencyDetail),
         typeof(SessionDetail),
         typeof(SessionRead),
+        typeof(SessionNotes),
         typeof(CurrentSession),
         typeof(EndedSessionDetail),
         typeof(TreeSession),

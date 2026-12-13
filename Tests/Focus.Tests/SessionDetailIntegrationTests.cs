@@ -53,8 +53,13 @@ public sealed class SessionDetailIntegrationTests(PostgresFixture fixture) : ICl
                 "serverEndTime", "plannedSeconds", "grossSeconds", "effectiveSeconds", "qualityScore",
                 "growthDelta", "creditedSeconds", "scoringStatus", "scoringFlags",
                 "scoringLocalDate", "treeStatus", "placement", "taskTypeAtScoring", "workItemTitleAtScoring",
-                "projectNameAtScoring", "dailyCapApplied" },
+                "projectNameAtScoring", "dailyCapApplied", "notes" },
             body.EnumerateObject().Select(p => p.Name).ToHashSet());
+        var notes = body.GetProperty("notes");
+        Assert.Equal(0, notes.GetProperty("version").GetInt32());
+        Assert.Equal(0, notes.GetProperty("contextVersion").GetInt32());
+        foreach (var key in new[] { "quickNote", "done", "nextAction" })
+            Assert.Equal(JsonValueKind.Null, notes.GetProperty(key).ValueKind);
     }
 
     [Theory]

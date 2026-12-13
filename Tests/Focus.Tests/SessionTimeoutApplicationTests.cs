@@ -43,6 +43,9 @@ public sealed class SessionTimeoutApplicationTests
 
     private sealed class FakeStore : ISessionStore
     {
+        public Task<(SaveSessionNotesOutcome Outcome, SessionNotes? Notes)> TrySaveNotesAsync(
+            Guid ownerId, Guid sessionId, SaveSessionNotes command, CancellationToken ct) =>
+            throw new NotSupportedException();
         public int ClosedCount;
         public DateTimeOffset ReceivedNow;
         public int ReceivedBatchSize;

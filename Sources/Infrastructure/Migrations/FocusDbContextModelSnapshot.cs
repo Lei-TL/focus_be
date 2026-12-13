@@ -180,6 +180,11 @@ namespace Infrastructure.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("daily_cap_applied");
 
+                    b.Property<string>("Done")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("done");
+
                     b.Property<int>("EffectiveSeconds")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
@@ -200,6 +205,25 @@ namespace Infrastructure.Migrations
                         .HasDefaultValue(0.0)
                         .HasColumnName("growth_delta");
 
+                    b.Property<int?>("HandoffSourceContextVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("handoff_source_context_version");
+
+                    b.Property<int?>("HandoffSourceVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("handoff_source_version");
+
+                    b.Property<string>("NextAction")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("next_action");
+
+                    b.Property<int>("NotesVersion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("notes_version");
+
                     b.Property<int>("PlannedSeconds")
                         .HasColumnType("integer")
                         .HasColumnName("planned_seconds");
@@ -209,6 +233,11 @@ namespace Infrastructure.Migrations
                         .HasColumnType("double precision")
                         .HasDefaultValue(0.0)
                         .HasColumnName("quality_score");
+
+                    b.Property<string>("QuickNote")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("quick_note");
 
                     b.Property<int>("ScoringFlags")
                         .ValueGeneratedOnAdd()

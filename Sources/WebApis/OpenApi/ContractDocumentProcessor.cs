@@ -17,6 +17,7 @@ public sealed class ContractDocumentProcessor : IDocumentProcessor
             ["/auth/register"] = "Email already registered",
             ["/sessions/start"] = "Work item is not open or an active session already exists",
             ["/sessions/{id}/events"] = "Session is already closed",
+            ["/sessions/{id}/notes"] = "Notes or work item context changed, or this session cannot accept a handoff",
             ["/work-items/{id}/dependencies"] = "Dependency already exists",
             ["/work-items/{id}"] = "Work item has sessions and cannot be deleted",
         };
@@ -49,6 +50,8 @@ public sealed class ContractDocumentProcessor : IDocumentProcessor
                 ApplyEnum(propertySchema.Item ?? throw new InvalidOperationException("Scoring flags must be an array."), Enum.GetNames<Domain.Enums.ScoringFlags>()
                     .Where(name => name != nameof(Domain.Enums.ScoringFlags.None)).ToArray());
 
+            if (schemaName == "SaveSessionNotesRequest" && propertyName is "version" or "contextVersion")
+                propertySchema.Minimum = 0;
             if (OpenApiContract.ArrayBounds.TryGetValue((schemaName, propertyName), out var bounds))
             {
                 propertySchema.MinItems = bounds.Min;

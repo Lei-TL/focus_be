@@ -24,6 +24,13 @@ public sealed class Session : BaseEntity
     public string? TreeProjectName { get; set; }
     // Null for sessions scored before the cap decision was recorded.
     public bool? DailyCapApplied { get; set; }
+    public string? QuickNote { get; set; }
+    public string? Done { get; set; }
+    public string? NextAction { get; set; }
+    public int NotesVersion { get; set; }
+    // Cặp phiên bản đã gửi ở lần lưu bước tiếp theo gần nhất, không thay đổi khi chỉ ghi nhanh.
+    public int? HandoffSourceVersion { get; set; }
+    public int? HandoffSourceContextVersion { get; set; }
     public SessionStatus Status { get; set; } = SessionStatus.Active;
     public User User { get; set; } = null!;
     public WorkItem WorkItem { get; set; } = null!;

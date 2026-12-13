@@ -32,18 +32,28 @@ public sealed class PostgresFixture : IAsyncLifetime
             var port = portText.Split(':').Last();
             ConnectionString = $"Host=127.0.0.1;Port={port};Database=focus_test;Username=focus;Password={password};Timeout=2";
             var ready = false;
-            for (var attempt = 0; attempt < 40; attempt++)
+            var timeout = TimeSpan.FromSeconds(60);
+            var interval = TimeSpan.FromMilliseconds(250);
+            var elapsed = Stopwatch.StartNew();
+            using var deadline = new CancellationTokenSource(timeout);
+            while (elapsed.Elapsed < timeout)
             {
                 try
                 {
                     await using var connection = new Npgsql.NpgsqlConnection(ConnectionString);
-                    await connection.OpenAsync();
+                    await connection.OpenAsync(deadline.Token);
                     ready = true;
                     break;
                 }
-                catch (Npgsql.NpgsqlException) { await Task.Delay(250); }
+                catch (OperationCanceledException) when (deadline.IsCancellationRequested) { break; }
+                catch (Npgsql.NpgsqlException)
+                {
+                    var remaining = timeout - elapsed.Elapsed;
+                    if (remaining <= TimeSpan.Zero) break;
+                    await Task.Delay(remaining < interval ? remaining : interval);
+                }
             }
-            if (!ready) throw new InvalidOperationException("Isolated PostgreSQL did not become ready.");
+            if (!ready) throw new InvalidOperationException($"Isolated PostgreSQL did not become ready within {timeout.TotalSeconds} seconds.");
             var options = new DbContextOptionsBuilder<FocusDbContext>().UseNpgsql(ConnectionString).Options;
             await using (var migrationDb = new FocusDbContext(options))
                 await migrationDb.Database.MigrateAsync();

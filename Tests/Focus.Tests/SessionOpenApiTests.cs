@@ -94,6 +94,31 @@ public sealed class SessionOpenApiTests
     }
 
     [Fact]
+    public async Task Notes_require_version_and_allow_selective_clear()
+    {
+        await using var app = BuildApp("Development");
+        using var document = JsonDocument.Parse(await GenerateNormalizedAsync(app));
+        var root = document.RootElement;
+        var put = root.GetProperty("paths").GetProperty("/sessions/{id}/notes").GetProperty("put");
+        Assert.True(put.GetProperty("responses").TryGetProperty("409", out _));
+        var schemas = root.GetProperty("components").GetProperty("schemas");
+        var request = schemas.GetProperty("SaveSessionNotesRequest");
+        Assert.Equal(new[] { "version" }, request.GetProperty("required").EnumerateArray().Select(x => x.GetString()));
+        var props = request.GetProperty("properties");
+        Assert.Equal(5, props.EnumerateObject().Count());
+        foreach (var field in new[] { "version", "contextVersion" })
+            Assert.Equal(0m, props.GetProperty(field).GetProperty("minimum").GetDecimal());
+        foreach (var field in new[] { "quickNote", "done", "nextAction" })
+        {
+            var text = props.GetProperty(field);
+            Assert.True(text.GetProperty("nullable").GetBoolean());
+            Assert.Equal(field == "nextAction" ? 500 : 2000, text.GetProperty("maxLength").GetInt32());
+        }
+        Assert.Contains("notes", schemas.GetProperty("SessionRead").GetProperty("required")
+            .EnumerateArray().Select(x => x.GetString()));
+    }
+
+    [Fact]
     public async Task Scoring_response_schema_exposes_supported_statuses_and_flags()
     {
         await using var app = BuildApp("Development");

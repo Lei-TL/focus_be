@@ -38,8 +38,13 @@ public sealed class SessionApplicationService(ISessionStore store, TimeProvider 
             active ? null : snapshot.GrowthDelta, snapshot.CreditedSeconds,
             snapshot.ScoringStatus.ToString(), ScoreFlagNames.From(snapshot.ScoringFlags),
             tree.LocalDate, tree.Status(snapshot.Status), tree.Placement, tree.Type?.ToString(),
-            tree.WorkItemTitle, tree.ProjectName, tree.DailyCapApplied(snapshot.ScoringStatus, snapshot.CreditedSeconds));
+            tree.WorkItemTitle, tree.ProjectName, tree.DailyCapApplied(snapshot.ScoringStatus, snapshot.CreditedSeconds),
+            snapshot.Notes);
     }
+
+    public Task<(SaveSessionNotesOutcome Outcome, SessionNotes? Notes)> SaveNotesAsync(
+        Guid ownerId, Guid sessionId, SaveSessionNotes command, CancellationToken ct) =>
+        store.TrySaveNotesAsync(ownerId, sessionId, command, ct);
 
     public async Task<(RecordEventsOutcome Outcome, RecordedEvents? Counts)> RecordEventsAsync(
         Guid ownerId, Guid sessionId, IReadOnlyList<SessionEventData> events, CancellationToken ct)

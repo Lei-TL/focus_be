@@ -16,6 +16,10 @@ public sealed class SessionConfiguration : IEntityTypeConfiguration<Session>
         b.Property(x => x.ScoringStatus).HasDefaultValue(Domain.Enums.ScoringStatus.NotScored);
         b.Property(x => x.ScoringFlags).HasDefaultValue(Domain.Enums.ScoringFlags.None);
         b.Property(x => x.TreeProjectName).HasMaxLength(120);
+        b.Property(x => x.QuickNote).HasMaxLength(2000);
+        b.Property(x => x.Done).HasMaxLength(2000);
+        b.Property(x => x.NextAction).HasMaxLength(500);
+        b.Property(x => x.NotesVersion).HasDefaultValue(0);
         b.HasIndex(x => new { x.UserId, x.ScoringLocalDate });
         // Mỗi user một phiên Active: enum lưu int (Active = 0) nên filter số.
         b.HasIndex(x => x.UserId).IsUnique().HasFilter("status = 0");

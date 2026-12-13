@@ -69,6 +69,17 @@ public sealed class SessionApplicationTests
         Assert.Null(await Service(TimeProvider.System).GetCurrentAsync(Guid.CreateVersion7(), default));
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Stale_clear_cannot_replay_an_unrelated_quick_note(int currentContextVersion)
+    {
+        var current = new SessionNotes("Other device", null, null, 1, currentContextVersion);
+        var command = new SaveSessionNotes(0, 0, null, null, NoteText.From(null));
+        var result = SessionNotesPolicy.Resolve(command, current, SessionStatus.Completed, true, "Keep this step");
+        Assert.Null(result);
+    }
+
     [Fact]
     public async Task Detail_maps_active_with_null_end_and_gross()
     {
@@ -77,7 +88,7 @@ public sealed class SessionApplicationTests
         var started = new DateTimeOffset(2026, 9, 22, 8, 0, 0, TimeSpan.Zero);
         // DB GrossSeconds non-null default 0 cho Active; DTO phải là null.
         store.Read = new SessionReadSnapshot(sessionId, workItemId, SessionStatus.Active,
-            started, null, 3000, 0);
+            started, null, 3000, 0, new SessionNotes("Quick", null, null, 1, 2));
 
         var read = await Service(new FixedClock(started.AddMinutes(10)))
             .GetSessionAsync(Guid.CreateVersion7(), sessionId, default);
@@ -89,6 +100,7 @@ public sealed class SessionApplicationTests
         Assert.Equal(started, read.ServerStartTime);
         Assert.Null(read.ServerEndTime);
         Assert.Null(read.GrossSeconds);
+        Assert.Equal(store.Read.Notes, read.Notes);
         Assert.Equal(3000, read.PlannedSeconds);
     }
 
@@ -99,7 +111,7 @@ public sealed class SessionApplicationTests
         var started = new DateTimeOffset(2026, 9, 22, 8, 0, 0, TimeSpan.Zero);
         var ended = started.AddSeconds(20);
         store.Read = new SessionReadSnapshot(sessionId, Guid.CreateVersion7(), SessionStatus.Cancelled,
-            started, ended, 1800, 0);
+            started, ended, 1800, 0, new SessionNotes(null, null, null, 0, 0));
 
         var read = await Service(TimeProvider.System)
             .GetSessionAsync(Guid.CreateVersion7(), sessionId, default);
@@ -186,6 +198,9 @@ public sealed class SessionApplicationTests
 
     private sealed class FakeStore : ISessionStore
     {
+        public Task<(SaveSessionNotesOutcome Outcome, SessionNotes? Notes)> TrySaveNotesAsync(
+            Guid ownerId, Guid sessionId, SaveSessionNotes command, CancellationToken ct) =>
+            throw new NotSupportedException();
         public int? DefaultMinutes = 50;
         public int StartedPlanned;
         public ActiveSessionSnapshot? Active;

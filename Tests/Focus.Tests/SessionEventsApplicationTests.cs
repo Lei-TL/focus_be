@@ -72,6 +72,9 @@ public sealed class SessionEventsApplicationTests
 
     private sealed class FakeStore : ISessionStore
     {
+        public Task<(SaveSessionNotesOutcome Outcome, SessionNotes? Notes)> TrySaveNotesAsync(
+            Guid ownerId, Guid sessionId, SaveSessionNotes command, CancellationToken ct) =>
+            throw new NotSupportedException();
         public Task<int?> GetDefaultSessionMinutesAsync(Guid ownerId, CancellationToken ct) =>
             Task.FromResult<int?>(50);
         public Task<ActiveSessionSnapshot?> GetActiveSessionAsync(Guid ownerId, CancellationToken ct) =>

@@ -551,6 +551,45 @@
         "additionalProperties": false,
         "type": "object"
       },
+      "SaveSessionNotesRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "contextVersion": {
+            "format": "int32",
+            "minimum": 0.0,
+            "nullable": true,
+            "type": "integer"
+          },
+          "done": {
+            "maxLength": 2000,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          },
+          "nextAction": {
+            "maxLength": 500,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          },
+          "quickNote": {
+            "maxLength": 2000,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          },
+          "version": {
+            "format": "int32",
+            "minimum": 0.0,
+            "nullable": false,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "type": "object"
+      },
       "SessionDetail": {
         "additionalProperties": false,
         "properties": {
@@ -628,6 +667,39 @@
         ],
         "type": "object"
       },
+      "SessionNotes": {
+        "additionalProperties": false,
+        "properties": {
+          "contextVersion": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "done": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nextAction": {
+            "nullable": true,
+            "type": "string"
+          },
+          "quickNote": {
+            "nullable": true,
+            "type": "string"
+          },
+          "version": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "quickNote",
+          "done",
+          "nextAction",
+          "version",
+          "contextVersion"
+        ],
+        "type": "object"
+      },
       "SessionRead": {
         "additionalProperties": false,
         "properties": {
@@ -654,6 +726,9 @@
             "format": "double",
             "nullable": true,
             "type": "number"
+          },
+          "notes": {
+            "$ref": "#/components/schemas/SessionNotes"
           },
           "placement": {
             "enum": [
@@ -775,7 +850,8 @@
           "taskTypeAtScoring",
           "workItemTitleAtScoring",
           "projectNameAtScoring",
-          "dailyCapApplied"
+          "dailyCapApplied",
+          "notes"
         ],
         "type": "object"
       },
@@ -1933,6 +2009,75 @@
           }
         ],
         "summary": "Record a batch of session events",
+        "tags": [
+          "Sessions"
+        ]
+      }
+    },
+    "/sessions/{id}/notes": {
+      "put": {
+        "operationId": "WebApisEndpointsSessionModuleNotesSaveSessionNotesEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "guid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSessionNotesRequest"
+              }
+            }
+          },
+          "description": "",
+          "required": true,
+          "x-name": "SaveSessionNotesRequest",
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionNotes"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Notes or work item context changed, or this session cannot accept a handoff"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Save a quick note or completed session handoff",
         "tags": [
           "Sessions"
         ]
