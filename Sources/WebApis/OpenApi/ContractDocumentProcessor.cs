@@ -37,7 +37,8 @@ public sealed class ContractDocumentProcessor : IDocumentProcessor
         {
             if (OpenApiContract.EnumFields.TryGetValue((schemaName, propertyName), out var enumType))
                 ApplyEnum(propertySchema, Enum.GetNames(enumType));
-            else if (schemaName == "EndSessionRequest" && propertyName == "reason")
+            else if ((schemaName == "EndSessionRequest" && propertyName == "reason")
+                     || (schemaName == "SessionHistoryItem" && propertyName == "status"))
                 ApplyEnum(propertySchema, OpenApiContract.EndReasonValues());
             else if ((schemaName is "SessionRead" or "EndedSessionDetail" && propertyName == "treeStatus")
                      || (schemaName is "TreeSession" or "TreeCluster" && propertyName == "status"))
@@ -52,6 +53,11 @@ public sealed class ContractDocumentProcessor : IDocumentProcessor
 
             if (schemaName == "SaveSessionNotesRequest" && propertyName is "version" or "contextVersion")
                 propertySchema.Minimum = 0;
+            if (schemaName == "SessionHistoryPage" && propertyName == "unknownDateCount")
+            {
+                propertySchema.Minimum = 0;
+                propertySchema.Description = "Closed sessions with no stored date, matching this account, work item and status before date filtering.";
+            }
             if (OpenApiContract.ArrayBounds.TryGetValue((schemaName, propertyName), out var bounds))
             {
                 propertySchema.MinItems = bounds.Min;
@@ -85,6 +91,38 @@ public sealed class ContractDocumentProcessor : IDocumentProcessor
 
             if (method == OpenApiOperationMethod.Get && path == "/work-items")
                 ApplyListQueryParameters(operation);
+            if (method == OpenApiOperationMethod.Get && path == "/sessions")
+                ApplyHistoryQueryParameters(operation);
+        }
+    }
+
+    private static void ApplyHistoryQueryParameters(OpenApiOperation operation)
+    {
+        foreach (var parameter in operation.Parameters)
+        {
+            if (parameter.Kind != OpenApiParameterKind.Query || parameter.Schema is null)
+                continue;
+            parameter.IsRequired = false;
+            switch (parameter.Name)
+            {
+                case "from":
+                case "to":
+                    parameter.Schema.Format = "date";
+                    parameter.Description = "Inclusive bound on the stored local scoring date (YYYY-MM-DD). Undated sessions are excluded when either bound is set.";
+                    break;
+                case "status":
+                    ApplyEnum(parameter.Schema, OpenApiContract.EndReasonValues());
+                    break;
+                case "cursor":
+                    parameter.Description = "Use nextCursor with the same filters and page size.";
+                    parameter.Schema.MaxLength = 1024;
+                    break;
+                case "pageSize":
+                    parameter.Schema.Minimum = 1;
+                    parameter.Schema.Maximum = 100;
+                    parameter.Schema.Default = 20;
+                    break;
+            }
         }
     }
 

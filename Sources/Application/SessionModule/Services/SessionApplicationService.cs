@@ -68,4 +68,8 @@ public sealed class SessionApplicationService(ISessionStore store, TimeProvider 
             ownerId, sessionId, status, clock, ct);
         return (outcome, session is null ? null : EndedSessionDetail.From(session));
     }
+
+    public Task<SessionHistorySlice> ListSessionsAsync(Guid ownerId, SessionHistoryFilter filter,
+        SessionHistoryPosition? after, CancellationToken ct) =>
+        store.ListSessionsAsync(ownerId, filter, after, ct);
 }

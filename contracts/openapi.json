@@ -360,6 +360,10 @@
           }
         ]
       },
+      "ListSessionsRequest": {
+        "additionalProperties": false,
+        "type": "object"
+      },
       "ListWorkItemsRequest": {
         "additionalProperties": false,
         "type": "object"
@@ -664,6 +668,126 @@
           "type",
           "source",
           "clientTs"
+        ],
+        "type": "object"
+      },
+      "SessionHistoryItem": {
+        "additionalProperties": false,
+        "properties": {
+          "creditedSeconds": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "effectiveSeconds": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "grossSeconds": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "notes": {
+            "$ref": "#/components/schemas/SessionNotes"
+          },
+          "plannedSeconds": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "projectNameAtScoring": {
+            "nullable": true,
+            "type": "string"
+          },
+          "scoringLocalDate": {
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "serverEndTime": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "serverStartTime": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sessionId": {
+            "format": "guid",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "Completed",
+              "Cancelled"
+            ],
+            "type": "string"
+          },
+          "taskTypeAtScoring": {
+            "enum": [
+              "Analysis",
+              "Design",
+              "Coding",
+              "Testing",
+              "Debugging",
+              "CodeReview",
+              "Refactor",
+              "Documentation",
+              "Learning"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "workItemId": {
+            "format": "guid",
+            "type": "string"
+          },
+          "workItemTitleAtScoring": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "workItemId",
+          "status",
+          "serverStartTime",
+          "serverEndTime",
+          "plannedSeconds",
+          "grossSeconds",
+          "effectiveSeconds",
+          "creditedSeconds",
+          "scoringLocalDate",
+          "taskTypeAtScoring",
+          "workItemTitleAtScoring",
+          "projectNameAtScoring",
+          "notes"
+        ],
+        "type": "object"
+      },
+      "SessionHistoryPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SessionHistoryItem"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "nullable": true,
+            "type": "string"
+          },
+          "unknownDateCount": {
+            "description": "Closed sessions with no stored date, matching this account, work item and status before date filtering.",
+            "format": "int32",
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "unknownDateCount"
         ],
         "type": "object"
       },
@@ -1734,6 +1858,102 @@
           }
         },
         "summary": "Service health check"
+      }
+    },
+    "/sessions": {
+      "get": {
+        "operationId": "WebApisEndpointsSessionModuleListListSessionsEndpoint",
+        "parameters": [
+          {
+            "description": "Inclusive bound on the stored local scoring date (YYYY-MM-DD). Undated sessions are excluded when either bound is set.",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "format": "date",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Inclusive bound on the stored local scoring date (YYYY-MM-DD). Undated sessions are excluded when either bound is set.",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "format": "date",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "workItemId",
+            "schema": {
+              "format": "guid",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "enum": [
+                "Completed",
+                "Cancelled"
+              ],
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Use nextCursor with the same filters and page size.",
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "maxLength": 1024,
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "default": 20,
+              "format": "int32",
+              "maximum": 100.0,
+              "minimum": 1.0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionHistoryPage"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "List closed focus sessions in descending order of end time",
+        "tags": [
+          "Sessions"
+        ]
       }
     },
     "/sessions/current": {

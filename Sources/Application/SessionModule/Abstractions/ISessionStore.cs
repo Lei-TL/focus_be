@@ -32,4 +32,7 @@ public interface ISessionStore
     // D4/D5: đóng hàng loạt phiên Active còn sót lại quá mốc chính sách, tối đa batchSize mỗi lượt.
     // Chỉ chạm phiên còn Active, khóa row SKIP LOCKED để nhiều worker/process không ghi đè.
     Task<int> CloseExpiredActiveSessionsAsync(DateTimeOffset now, int batchSize, CancellationToken ct);
+
+    Task<SessionHistorySlice> ListSessionsAsync(Guid ownerId, SessionHistoryFilter filter,
+        SessionHistoryPosition? after, CancellationToken ct);
 }

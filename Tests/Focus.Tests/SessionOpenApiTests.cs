@@ -94,6 +94,39 @@ public sealed class SessionOpenApiTests
     }
 
     [Fact]
+    public async Task History_only_lists_closed_sessions_and_binds_the_paging_contract()
+    {
+        await using var app = BuildApp("Development");
+        using var document = JsonDocument.Parse(await GenerateNormalizedAsync(app));
+        var root = document.RootElement;
+        var parameters = root.GetProperty("paths").GetProperty("/sessions").GetProperty("get")
+            .GetProperty("parameters").EnumerateArray().ToDictionary(p => p.GetProperty("name").GetString()!);
+        Assert.Equal(6, parameters.Count);
+        foreach (var p in parameters.Values)
+        {
+            Assert.Equal("query", p.GetProperty("in").GetString());
+            Assert.False(p.TryGetProperty("required", out var required) && required.GetBoolean());
+        }
+        JsonElement Schema(string name) => parameters[name].GetProperty("schema");
+        foreach (var field in new[] { "from", "to" })
+            Assert.Equal("date", Schema(field).GetProperty("format").GetString());
+        Assert.Equal("guid", Schema("workItemId").GetProperty("format").GetString());
+        Assert.Equal(1024, Schema("cursor").GetProperty("maxLength").GetInt32());
+        Assert.Equal(1d, Schema("pageSize").GetProperty("minimum").GetDouble());
+        Assert.Equal(100d, Schema("pageSize").GetProperty("maximum").GetDouble());
+        Assert.Equal(20, Schema("pageSize").GetProperty("default").GetInt32());
+        var schemas = root.GetProperty("components").GetProperty("schemas");
+        var fields = schemas.GetProperty("SessionHistoryItem").GetProperty("properties");
+        foreach (var field in new[] { Schema("status"), fields.GetProperty("status") })
+            Assert.Equal(new[] { "Completed", "Cancelled" }, field.GetProperty("enum").EnumerateArray().Select(v => v.GetString()));
+        Assert.True(fields.GetProperty("scoringLocalDate").GetProperty("nullable").GetBoolean());
+        Assert.Equal("#/components/schemas/SessionNotes", fields.GetProperty("notes").GetProperty("$ref").GetString());
+        var page = schemas.GetProperty("SessionHistoryPage").GetProperty("properties");
+        Assert.True(page.GetProperty("nextCursor").GetProperty("nullable").GetBoolean());
+        Assert.Equal(0d, page.GetProperty("unknownDateCount").GetProperty("minimum").GetDouble());
+    }
+
+    [Fact]
     public async Task Notes_require_version_and_allow_selective_clear()
     {
         await using var app = BuildApp("Development");

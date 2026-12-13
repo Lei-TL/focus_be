@@ -338,4 +338,38 @@ public sealed class SessionStore(FocusDbContext db, IScoringConfigProvider? conf
         session.GrossSeconds = gross;
         session.Status = status;
     }
+
+    // Đếm theo chủ, việc và trạng thái trước khi lọc ngày. Đọc cả hai kết quả trên cùng snapshot.
+    public async Task<SessionHistorySlice> ListSessionsAsync(Guid ownerId, SessionHistoryFilter filter,
+        SessionHistoryPosition? after, CancellationToken ct)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead, ct);
+        var sessions = db.Sessions.AsNoTracking().Where(s => s.UserId == ownerId && s.WorkItem.UserId == ownerId &&
+            s.Status != SessionStatus.Active && s.EndedAtServer != null);
+        if (filter.WorkItemId is { } workItemId) sessions = sessions.Where(s => s.WorkItemId == workItemId);
+        if (filter.Status is { } status) sessions = sessions.Where(s => s.Status == status);
+        var unknown = await sessions.CountAsync(s => s.ScoringLocalDate == null, ct);
+        if (filter.From is { } from) sessions = sessions.Where(s => s.ScoringLocalDate >= from);
+        if (filter.To is { } to) sessions = sessions.Where(s => s.ScoringLocalDate <= to);
+        if (after is not null)
+            sessions = sessions.Where(s => EF.Functions.LessThan(
+                ValueTuple.Create(s.EndedAtServer!.Value, s.Id), ValueTuple.Create(after.EndedAt, after.SessionId)));
+
+        var rows = await sessions.OrderByDescending(s => s.EndedAtServer).ThenByDescending(s => s.Id)
+            .Take(filter.PageSize + 1)
+            .Select(s => new SessionHistoryItem(s.Id, s.WorkItemId, s.Status.ToString(), s.StartedAtServer,
+                s.EndedAtServer!.Value, s.PlannedSeconds, s.GrossSeconds, s.EffectiveSeconds, s.CreditedSeconds,
+                s.ScoringLocalDate, s.TreeTaskType.HasValue ? s.TreeTaskType.Value.ToString() : null,
+                s.TreeWorkItemTitle, s.TreeProjectName,
+                new SessionNotes(s.QuickNote, s.Done, s.NextAction, s.NotesVersion, s.WorkItem.ContextVersion)))
+            .ToListAsync(ct);
+        await tx.CommitAsync(ct);
+        SessionHistoryPosition? next = null;
+        if (rows.Count > filter.PageSize)
+        {
+            rows.RemoveAt(filter.PageSize);
+            next = new SessionHistoryPosition(rows[^1].ServerEndTime, rows[^1].SessionId);
+        }
+        return new SessionHistorySlice(rows, next, unknown);
+    }
 }
