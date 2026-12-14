@@ -159,4 +159,56 @@ public sealed class ScoringApplicationTests
         Assert.InRange(result.EffectiveSeconds, 0, int.MaxValue);
         Assert.InRange(result.QualityScore, 0, 1);
     }
+
+    [Fact]
+    public void Short_pause_within_five_minutes_is_excluded_without_quality_penalty()
+    {
+        // 10m session with a 3m (180s) pause at 120s..300s -> 7m (420s) active focus.
+        var before = Enumerable.Range(1, 4).Select(i => Event(i * 30, id: i));
+        var after = Enumerable.Range(1, 10).Select(i => Event(300 + i * 30, id: 100 + i));
+        var events = before
+            .Append(Event(120, EventType.Paused, id: 50))
+            .Append(Event(150, EventType.Background, id: 51))
+            .Append(Event(290, EventType.Foreground, id: 52))
+            .Append(Event(300, EventType.Resumed, id: 53))
+            .Concat(after)
+            .ToArray();
+
+        var result = Score(600, 600, events);
+        Assert.Equal(420, result.EffectiveSeconds);
+        Assert.Equal(1, result.QualityScore, 10);
+        Assert.True(result.IsValidSession);
+        Assert.Equal(ScoringFlags.None, result.Flags);
+    }
+
+    [Fact]
+    public void Pause_exceeding_five_minutes_caps_allowance_and_treats_excess_as_gap()
+    {
+        // 15m (900s) session with a 7m (420s) pause at 120s..540s -> 300s capped pause, 120s excess gap (> 90s threshold).
+        var before = Enumerable.Range(1, 4).Select(i => Event(i * 30, id: i));
+        var after = Enumerable.Range(1, 12).Select(i => Event(540 + i * 30, id: 100 + i));
+        var events = before
+            .Append(Event(120, EventType.Paused, id: 50))
+            .Append(Event(540, EventType.Resumed, id: 51))
+            .Concat(after)
+            .ToArray();
+
+        var result = Score(900, 900, events);
+        // 900 - 300 (capped pause) - 150 (excess gap from 120s to 570s) = 450
+        Assert.Equal(450, result.EffectiveSeconds);
+        Assert.True(result.IsValidSession);
+    }
+
+    [Fact]
+    public void Unclosed_pause_at_session_end_closes_at_end_and_respects_cap()
+    {
+        // 10m (600s) session, paused at 480s without Resumed -> 120s pause, 480s active.
+        var heartbeats = Enumerable.Range(1, 16).Select(i => Event(i * 30, id: i));
+        var events = heartbeats.Append(Event(480, EventType.Paused, id: 99)).ToArray();
+
+        var result = Score(600, 600, events);
+        Assert.Equal(480, result.EffectiveSeconds);
+        Assert.Equal(1, result.QualityScore, 10);
+        Assert.True(result.IsValidSession);
+    }
 }

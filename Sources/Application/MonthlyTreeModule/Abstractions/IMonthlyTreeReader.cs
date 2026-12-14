@@ -4,5 +4,6 @@ namespace Application.MonthlyTreeModule.Abstractions;
 
 public interface IMonthlyTreeReader
 {
-    Task<TreeMonthSnapshot?> GetAsync(Guid ownerId, DateOnly month, CancellationToken ct);
+    Task<TreeMonthSnapshot?> GetAsync(Guid ownerId, DateOnly month, int pageSize, string? cursor,
+        string? cluster, string? snapshotToken, CancellationToken ct);
 }

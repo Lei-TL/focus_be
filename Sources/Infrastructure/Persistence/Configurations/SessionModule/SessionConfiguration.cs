@@ -15,6 +15,7 @@ public sealed class SessionConfiguration : IEntityTypeConfiguration<Session>
         b.Property(x => x.GrowthDelta).HasDefaultValue(0d);
         b.Property(x => x.ScoringStatus).HasDefaultValue(Domain.Enums.ScoringStatus.NotScored);
         b.Property(x => x.ScoringFlags).HasDefaultValue(Domain.Enums.ScoringFlags.None);
+        b.Property(x => x.TreeWorkItemTitle).HasMaxLength(200);
         b.Property(x => x.TreeProjectName).HasMaxLength(120);
         b.Property(x => x.QuickNote).HasMaxLength(2000);
         b.Property(x => x.Done).HasMaxLength(2000);

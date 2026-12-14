@@ -657,7 +657,9 @@
               "Heartbeat",
               "Foreground",
               "Background",
-              "Killed"
+              "Killed",
+              "Paused",
+              "Resumed"
             ],
             "nullable": false,
             "type": "string"
@@ -1026,6 +1028,42 @@
         ],
         "type": "object"
       },
+      "TreeCluster": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "placement": {
+            "enum": [
+              "branch",
+              "pending",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "valid",
+              "invalid",
+              "cancelled",
+              "unknown"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "placement",
+          "count"
+        ],
+        "type": "object"
+      },
       "TreeMonthRequest": {
         "additionalProperties": false,
         "type": "object"
@@ -1036,8 +1074,28 @@
           "asOfDate": {
             "type": "string"
           },
+          "branchCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "cancelledCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "clusters": {
+            "items": {
+              "$ref": "#/components/schemas/TreeCluster"
+            },
+            "type": "array"
+          },
           "creditOverflow": {
             "type": "boolean"
+          },
+          "creditedByType": {
+            "items": {
+              "$ref": "#/components/schemas/TreeTypeCredit"
+            },
+            "type": "array"
           },
           "items": {
             "items": {
@@ -1045,11 +1103,22 @@
             },
             "type": "array"
           },
+          "materialized": {
+            "type": "boolean"
+          },
           "month": {
+            "type": "string"
+          },
+          "nextCursor": {
+            "nullable": true,
             "type": "string"
           },
           "partial": {
             "type": "boolean"
+          },
+          "pendingCount": {
+            "format": "int32",
+            "type": "integer"
           },
           "revision": {
             "type": "string"
@@ -1059,6 +1128,9 @@
             "type": "integer"
           },
           "seed": {
+            "type": "string"
+          },
+          "snapshotToken": {
             "type": "string"
           },
           "streak": {
@@ -1074,7 +1146,15 @@
             "nullable": true,
             "type": "number"
           },
+          "totalSessions": {
+            "format": "int32",
+            "type": "integer"
+          },
           "unknownMonthCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "validCount": {
             "format": "int32",
             "type": "integer"
           }
@@ -1091,7 +1171,17 @@
           "creditOverflow",
           "streak",
           "streakIncomplete",
-          "items"
+          "items",
+          "materialized",
+          "nextCursor",
+          "totalSessions",
+          "validCount",
+          "cancelledCount",
+          "pendingCount",
+          "branchCount",
+          "creditedByType",
+          "snapshotToken",
+          "clusters"
         ],
         "type": "object"
       },
@@ -1184,6 +1274,10 @@
             ],
             "nullable": true,
             "type": "string"
+          },
+          "workItemTitleAtScoring": {
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -1199,8 +1293,25 @@
           "growthDelta",
           "taskType",
           "flags",
+          "workItemTitleAtScoring",
           "projectNameAtScoring",
           "dailyCapApplied"
+        ],
+        "type": "object"
+      },
+      "TreeTypeCredit": {
+        "additionalProperties": false,
+        "properties": {
+          "creditedSeconds": {
+            "type": "string"
+          },
+          "taskType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskType",
+          "creditedSeconds"
         ],
         "type": "object"
       },
@@ -1218,6 +1329,7 @@
             "type": "array"
           },
           "title": {
+            "nullable": true,
             "type": "string"
           }
         },
@@ -2494,6 +2606,39 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cluster",
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "snapshotToken",
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -2515,6 +2660,12 @@
           },
           "404": {
             "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "429": {
+            "description": "Too Many Requests"
           }
         },
         "security": [

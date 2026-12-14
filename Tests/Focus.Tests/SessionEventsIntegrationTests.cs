@@ -192,12 +192,8 @@ public sealed class SessionEventsIntegrationTests(PostgresFixture fixture) : ICl
     {
         using var client = await AuthenticatedClientAsync();
         var session = await StartAsync(client);
-        using (var scope = fixture.Factory.Services.CreateScope())
-        {
-            var db = scope.ServiceProvider.GetRequiredService<FocusDbContext>();
-            await db.Sessions.Where(x => x.Id == session)
-                .ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, Domain.Enums.SessionStatus.Completed));
-        }
+        using (var end = await client.PostAsJsonAsync($"/sessions/{session}/end", new { reason = "Completed" }))
+            Assert.Equal(HttpStatusCode.OK, end.StatusCode);
 
         using var response = await client.PostAsJsonAsync($"/sessions/{session}/events", new
         {

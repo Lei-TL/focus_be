@@ -93,6 +93,7 @@ public sealed class ScoringEndIntegrationTests(PostgresFixture fixture) : IClass
             prior.TreeIsValid = true;
             prior.TreeTaskType = TaskType.Coding;
             prior.TreeBranchAttached = false;
+            prior.TreeWorkItemTitle = "Prior session";
             prior.ScoringLocalDate = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow,
                 TimeZoneInfo.FindSystemTimeZoneById(user.TimeZoneId)).DateTime);
             await db.SaveChangesAsync();

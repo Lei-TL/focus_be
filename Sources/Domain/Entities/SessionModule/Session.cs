@@ -21,6 +21,8 @@ public sealed class Session : BaseEntity
     public bool? TreeIsValid { get; set; }
     public TaskType? TreeTaskType { get; set; }
     public bool? TreeBranchAttached { get; set; }
+    // Unknown for historical sessions that predate title capture.
+    public string? TreeWorkItemTitle { get; set; }
     public string? TreeProjectName { get; set; }
     // Null for sessions scored before the cap decision was recorded.
     public bool? DailyCapApplied { get; set; }

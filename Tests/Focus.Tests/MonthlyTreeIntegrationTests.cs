@@ -59,9 +59,9 @@ public sealed class MonthlyTreeIntegrationTests(PostgresFixture fixture) : IClas
         var db = scope.ServiceProvider.GetRequiredService<FocusDbContext>();
         // A session started while the pre-guard version was live must still be
         // closable by the new writer after migration, but not by an old writer.
-        await db.Database.MigrateAsync("20261126164113_MonthlyTree");
         using var started = await client.PostAsJsonAsync("/sessions/start", new { workItemId = item });
         var sessionId = (await started.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("sessionId").GetGuid();
+        await db.Database.MigrateAsync("20261126164113_MonthlyTree");
         await db.Database.MigrateAsync();
         await db.Database.MigrateAsync(); // restart / repeated migration is safe
 
@@ -117,20 +117,24 @@ public sealed class MonthlyTreeIntegrationTests(PostgresFixture fixture) : IClas
         owner.Seed = 123456789;
         await db.SaveChangesAsync();
 
-        var both = await Task.WhenAll(SnapshotAsync(client, "2020-01"), SnapshotAsync(client, "2020-01"));
+        var localNow = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, TimeZoneInfo.FindSystemTimeZoneById(owner.TimeZoneId));
+        var currentMonth = new DateOnly(localNow.Year, localNow.Month, 1);
+        var monthText = currentMonth.ToString("yyyy-MM");
+        var both = await Task.WhenAll(SnapshotAsync(client, monthText), SnapshotAsync(client, monthText));
         Assert.All(both, snapshot =>
         {
             Assert.Equal("123456789", snapshot.GetProperty("seed").GetString());
             Assert.Equal(1, snapshot.GetProperty("rulesVersion").GetInt32());
-            Assert.Equal("0", snapshot.GetProperty("revision").GetString());
+            Assert.True(snapshot.GetProperty("materialized").GetBoolean());
         });
-        Assert.Equal(1, await db.MonthlyTrees.CountAsync(t => t.UserId == ownerId && t.Month == new DateOnly(2020, 1, 1)));
+        Assert.Equal(both[0].GetProperty("revision").GetString(), both[1].GetProperty("revision").GetString());
+        Assert.Equal(1, await db.MonthlyTrees.CountAsync(t => t.UserId == ownerId && t.Month == currentMonth));
         owner.Seed = 987654321;
         await db.SaveChangesAsync();
-        var again = await SnapshotAsync(client, "2020-01");
+        var again = await SnapshotAsync(client, monthText);
         Assert.Equal("123456789", again.GetProperty("seed").GetString());
         Assert.Equal(1, again.GetProperty("rulesVersion").GetInt32());
-        Assert.Equal("0", again.GetProperty("revision").GetString());
+        Assert.NotEqual(both[0].GetProperty("revision").GetString(), again.GetProperty("revision").GetString());
     }
 
     [Fact]

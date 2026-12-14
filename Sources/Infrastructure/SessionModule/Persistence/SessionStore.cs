@@ -315,6 +315,7 @@ public sealed class SessionStore(FocusDbContext db, IScoringConfigProvider? conf
         session.TreeIsValid = result.IsValidSession;
         session.TreeTaskType = workItem.Type;
         session.TreeBranchAttached = workItem.Status == WorkItemStatus.Done;
+        session.TreeWorkItemTitle = workItem.Title;
         session.TreeProjectName = workItem.ProjectName;
         var owner = db.Users.Local.Single(x => x.Id == session.UserId);
         var month = new DateOnly(localDate.Year, localDate.Month, 1);
