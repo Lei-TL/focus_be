@@ -68,7 +68,7 @@ public sealed class SessionTimeoutApplicationTests
         public Task<SessionReadSnapshot?> GetSessionAsync(Guid ownerId, Guid sessionId, CancellationToken ct) =>
             throw new NotSupportedException();
         public Task<(StartSessionOutcome Outcome, Session? Session, Guid ActiveSessionId)> TryStartAsync(
-            Guid ownerId, Guid workItemId, int plannedSeconds, DateTimeOffset startedAt, CancellationToken ct) =>
+            Guid ownerId, Guid workItemId, int plannedSeconds, TimeProvider clock, CancellationToken ct) =>
             throw new NotSupportedException();
         public Task<(EndSessionOutcome Outcome, Session? Session)> TryEndSessionAsync(Guid ownerId,
             Guid sessionId, SessionStatus status, TimeProvider clock, CancellationToken ct) =>

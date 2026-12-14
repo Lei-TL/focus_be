@@ -17,8 +17,9 @@ public interface ISessionStore
     Task<SessionReadSnapshot?> GetSessionAsync(Guid ownerId, Guid sessionId, CancellationToken ct);
     Task<(SaveSessionNotesOutcome Outcome, SessionNotes? Notes)> TrySaveNotesAsync(
         Guid ownerId, Guid sessionId, SaveSessionNotes command, CancellationToken ct);
+    // Lấy giờ sau khi khóa chủ và đủ điều kiện mở để không tính thời gian chờ End của phiên trước.
     Task<(StartSessionOutcome Outcome, Session? Session, Guid ActiveSessionId)> TryStartAsync(
-        Guid ownerId, Guid workItemId, int plannedSeconds, DateTimeOffset startedAt, CancellationToken ct);
+        Guid ownerId, Guid workItemId, int plannedSeconds, TimeProvider clock, CancellationToken ct);
     // Chốt một lần: khóa row session, đóng rồi thì trả bản đã lưu (không đổi reason/timestamp).
     // F02: giờ chốt đọc sau khi có khóa và xác nhận Active, để timestamp kết quả
     // luôn phù hợp thứ tự mutation (không có event được nhận nào mới hơn EndedAtServer).

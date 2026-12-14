@@ -16,6 +16,53 @@ namespace Focus.Tests;
 public sealed class ScoringLockIntegrationTests(PostgresFixture fixture) : IClassFixture<PostgresFixture>
 {
     [Fact]
+    public async Task Start_waiting_behind_end_persists_and_returns_a_non_overlapping_start_time()
+    {
+        var queuedAt = new DateTimeOffset(2026, 12, 14, 8, 0, 0, TimeSpan.Zero);
+        var releasedAt = queuedAt.AddSeconds(2).AddMicroseconds(123456);
+        var clock = new MutableClock(queuedAt);
+        using var scope = fixture.Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FocusDbContext>();
+        var user = new User { Email = Guid.NewGuid() + "@test.invalid", DisplayName = "Locks", PasswordHash = "x" };
+        var item = new WorkItem { UserId = user.Id, Title = "Start", Type = TaskType.Coding, Complexity = Complexity.S };
+        var first = new Session { UserId = user.Id, WorkItemId = item.Id,
+            StartedAtServer = queuedAt.AddMinutes(-10), PlannedSeconds = 900 };
+        db.AddRange(user, item, first);
+        await db.SaveChangesAsync();
+
+        using var endScope = fixture.Factory.Services.CreateScope();
+        using var startScope = fixture.Factory.Services.CreateScope();
+        var endService = new SessionApplicationService(
+            new SessionStore(endScope.ServiceProvider.GetRequiredService<FocusDbContext>()), clock);
+        var startService = new SessionApplicationService(
+            new SessionStore(startScope.ServiceProvider.GetRequiredService<FocusDbContext>()), clock);
+
+        await using var blocker = await db.Database.BeginTransactionAsync();
+        await db.Database.ExecuteSqlInterpolatedAsync($"SELECT 1 FROM users WHERE id = {user.Id} FOR UPDATE");
+        var endTask = endService.EndSessionAsync(user.Id, first.Id, SessionStatus.Completed, default);
+        await WaitForUserLocks(fixture.ConnectionString, 1);
+        var startTask = startService.StartAsync(user.Id, item.Id, 900, default);
+        await WaitForUserLocks(fixture.ConnectionString, 2);
+        clock.Set(releasedAt);
+        await blocker.RollbackAsync();
+
+        var ended = await endTask.WaitAsync(TimeSpan.FromSeconds(15));
+        var started = await startTask.WaitAsync(TimeSpan.FromSeconds(15));
+        Assert.Equal(EndSessionOutcome.Ended, ended.Outcome);
+        Assert.Equal(StartSessionOutcome.Started, started.Outcome);
+        var rows = await db.Sessions.AsNoTracking().Where(x => x.UserId == user.Id).ToListAsync();
+        var previous = rows.Single(x => x.Id == first.Id);
+        var active = Assert.Single(rows, x => x.Status == SessionStatus.Active);
+        Assert.Equal(started.Detail!.SessionId, active.Id);
+        Assert.Equal(releasedAt, previous.EndedAtServer);
+        Assert.Equal(previous.EndedAtServer, ended.Detail!.ServerEndTime);
+        Assert.True(active.StartedAtServer >= previous.EndedAtServer,
+            $"A ended at {previous.EndedAtServer:O}, B started at {active.StartedAtServer:O}");
+        Assert.Equal(releasedAt, active.StartedAtServer);
+        Assert.Equal(active.StartedAtServer, started.Detail.ServerStartTime);
+    }
+
+    [Fact]
     public async Task End_then_overlapping_start_serializes_and_next_end_cannot_exceed_cap()
     {
         var end = DateTimeOffset.UtcNow.AddSeconds(-1);
@@ -104,5 +151,12 @@ public sealed class ScoringLockIntegrationTests(PostgresFixture fixture) : IClas
         }
         throw new TimeoutException("Expected owner lock waiters not observed.");
     }
+    private sealed class MutableClock(DateTimeOffset now) : TimeProvider
+    {
+        private long ticks = now.UtcTicks;
+        public override DateTimeOffset GetUtcNow() => new(Interlocked.Read(ref ticks), TimeSpan.Zero);
+        public void Set(DateTimeOffset value) => Interlocked.Exchange(ref ticks, value.UtcTicks);
+    }
+
     private sealed class FixedClock(DateTimeOffset now) : TimeProvider { public override DateTimeOffset GetUtcNow() => now; }
 }

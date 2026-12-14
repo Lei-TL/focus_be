@@ -218,13 +218,13 @@ public sealed class SessionApplicationTests
         public Task<int?> GetDefaultSessionMinutesAsync(Guid ownerId, CancellationToken ct) =>
             Task.FromResult(DefaultMinutes);
         public Task<(StartSessionOutcome Outcome, Session? Session, Guid ActiveSessionId)> TryStartAsync(
-            Guid ownerId, Guid workItemId, int plannedSeconds, DateTimeOffset startedAt, CancellationToken ct)
+            Guid ownerId, Guid workItemId, int plannedSeconds, TimeProvider clock, CancellationToken ct)
         {
             StartedPlanned = plannedSeconds;
             if (Outcome.Session is not null)
             {
                 Outcome.Session.PlannedSeconds = plannedSeconds;
-                Outcome.Session.StartedAtServer = startedAt;
+                Outcome.Session.StartedAtServer = clock.GetUtcNow();
             }
             return Task.FromResult(Outcome);
         }

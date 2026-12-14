@@ -9,8 +9,7 @@ public sealed class SessionApplicationService(ISessionStore store, TimeProvider 
     {
         // D1: thiếu/null dùng DefaultSessionMinutes của user đổi sang giây tại boundary.
         var planned = plannedSeconds ?? (await store.GetDefaultSessionMinutesAsync(ownerId, ct) ?? 50) * 60;
-        var now = clock.GetUtcNow();
-        var (outcome, session, activeId) = await store.TryStartAsync(ownerId, workItemId, planned, now, ct);
+        var (outcome, session, activeId) = await store.TryStartAsync(ownerId, workItemId, planned, clock, ct);
         return (outcome, session is null ? null : SessionDetail.From(session), activeId);
     }
 

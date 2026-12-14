@@ -96,7 +96,7 @@ public sealed class SessionStore(FocusDbContext db, IScoringConfigProvider? conf
     }
 
     public async Task<(StartSessionOutcome Outcome, Session? Session, Guid ActiveSessionId)> TryStartAsync(
-        Guid ownerId, Guid workItemId, int plannedSeconds, DateTimeOffset startedAt, CancellationToken ct)
+        Guid ownerId, Guid workItemId, int plannedSeconds, TimeProvider clock, CancellationToken ct)
     {
         // Thứ tự khóa User trước, cùng chiều với graph M2 để start/delete/status
         // đồng thời không deadlock và kết quả tuần tự hợp lệ.
@@ -119,7 +119,7 @@ public sealed class SessionStore(FocusDbContext db, IScoringConfigProvider? conf
         if (activeId != Guid.Empty) return (StartSessionOutcome.ActiveSessionExists, null, activeId);
 
         var session = new Session {
-            UserId = ownerId, WorkItemId = workItemId, StartedAtServer = startedAt,
+            UserId = ownerId, WorkItemId = workItemId, StartedAtServer = clock.GetUtcNow(),
             EndedAtServer = null, PlannedSeconds = plannedSeconds, GrossSeconds = 0,
             Status = SessionStatus.Active
         };
