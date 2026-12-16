@@ -44,6 +44,7 @@ public static class ServiceExtensions
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
         });
         services.AddFastEndpoints(options => options.Assemblies = [typeof(Program).Assembly]);
+        services.AddSingleton<IStartupFilter, ReleaseHealthHeader>();
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
         return services;
     }
