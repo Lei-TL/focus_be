@@ -25,9 +25,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddDatabaseService(this IServiceCollection services, IConfiguration configuration)
     {
-        var connection = configuration.GetConnectionString("FocusDb");
-        if (string.IsNullOrWhiteSpace(connection))
-            throw new InvalidOperationException("Configure ConnectionStrings:FocusDb via user secrets or environment.");
+        var connection = FocusDatabaseConnection.Resolve(configuration);
         services.AddScoped<TrackingInterceptor>();
         services.AddDbContext<FocusDbContext>((provider, options) =>
             options.UseNpgsql(connection).AddInterceptors(provider.GetRequiredService<TrackingInterceptor>()));

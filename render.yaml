@@ -1,0 +1,26 @@
+# The existing staging database is referenced, not managed by this Blueprint.
+services:
+  - type: web
+    name: focus-android-staging
+    runtime: docker
+    repo: https://github.com/Lei-TL/focus_be
+    branch: m4/scoring
+    region: singapore
+    plan: free
+    dockerfilePath: ./Sources/WebApis/Dockerfile
+    dockerContext: ./Sources
+    healthCheckPath: /health
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ASPNETCORE_HTTP_PORTS
+        value: '8080'
+      - key: PORT
+        value: '8080'
+      - key: Jwt__Key
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: focus-android-staging-db
+          property: connectionString
