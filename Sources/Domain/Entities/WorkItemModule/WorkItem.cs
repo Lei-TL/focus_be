@@ -6,6 +6,9 @@ public sealed class WorkItem : BaseEntity
     public Guid UserId { get; set; }
     public string Title { get; set; } = string.Empty;
     public string? Description { get; set; }
+    public long? GitHubIssueId { get; set; }
+    public string? GitHubRepository { get; set; }
+    public int? GitHubIssueNumber { get; set; }
     public string? ProjectName { get; set; }
     public string? IssueKey { get; set; }
     public string? BranchName { get; set; }

@@ -12,6 +12,9 @@ public sealed class WorkItemConfiguration : IEntityTypeConfiguration<WorkItem>
         b.Property(x => x.ActualSeconds).HasDefaultValue(0);
         b.Property(x => x.Title).HasMaxLength(200).IsRequired();
         b.Property(x => x.Description).HasMaxLength(5000);
+        b.Property(x => x.GitHubRepository).HasMaxLength(140);
+        b.HasIndex(x => new { x.UserId, x.GitHubIssueId }).IsUnique()
+            .HasDatabaseName("ux_work_items_owner_github_issue");
         b.Property(x => x.ProjectName).HasMaxLength(120);
         b.Property(x => x.IssueKey).HasMaxLength(64);
         b.Property(x => x.BranchName).HasMaxLength(255);

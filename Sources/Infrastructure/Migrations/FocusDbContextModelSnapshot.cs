@@ -468,6 +468,19 @@ namespace Infrastructure.Migrations
                         .HasColumnType("character varying(512)")
                         .HasColumnName("file_path");
 
+                    b.Property<long?>("GitHubIssueId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("git_hub_issue_id");
+
+                    b.Property<int?>("GitHubIssueNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("git_hub_issue_number");
+
+                    b.Property<string>("GitHubRepository")
+                        .HasMaxLength(140)
+                        .HasColumnType("character varying(140)")
+                        .HasColumnName("git_hub_repository");
+
                     b.Property<string>("IssueKey")
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
@@ -510,6 +523,10 @@ namespace Infrastructure.Migrations
                         .HasColumnName("user_id");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId", "GitHubIssueId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_work_items_owner_github_issue");
 
                     b.HasIndex("UserId", "Status", "Type", "Complexity");
 

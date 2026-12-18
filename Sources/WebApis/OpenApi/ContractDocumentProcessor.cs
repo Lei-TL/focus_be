@@ -109,6 +109,13 @@ public sealed class ContractDocumentProcessor : IDocumentProcessor
                 ApplyListQueryParameters(operation);
             if (method == OpenApiOperationMethod.Get && path == "/sessions")
                 ApplyHistoryQueryParameters(operation);
+            if (method == OpenApiOperationMethod.Get && path == "/work-items/github/preview")
+            {
+                var url = operation.Parameters.Single(p => p.Kind == OpenApiParameterKind.Query && p.Name == "url");
+                url.IsRequired = true;
+                url.Schema.IsNullableRaw = false;
+                url.Schema.MaxLength = 2048;
+            }
             if (method == OpenApiOperationMethod.Get && path == "/stats/weekly")
             {
                 var start = operation.Parameters.Single(p => p.Kind == OpenApiParameterKind.Query && p.Name == "weekStart");

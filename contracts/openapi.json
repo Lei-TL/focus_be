@@ -336,6 +336,60 @@
         "additionalProperties": false,
         "type": "object"
       },
+      "GitHubIssueLink": {
+        "additionalProperties": false,
+        "properties": {
+          "issueId": {
+            "type": "string"
+          },
+          "number": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "repository": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "repository",
+          "number",
+          "url",
+          "issueId"
+        ],
+        "type": "object"
+      },
+      "GitHubIssuePreview": {
+        "additionalProperties": false,
+        "properties": {
+          "issueId": {
+            "type": "string"
+          },
+          "number": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "repository": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "repository",
+          "number",
+          "url",
+          "issueId"
+        ],
+        "type": "object"
+      },
       "HttpValidationProblemDetails": {
         "allOf": [
           {
@@ -359,6 +413,28 @@
             "type": "object"
           }
         ]
+      },
+      "ImportIssueRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "nullable": false,
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "IssueLookupProblem": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "type": "object"
       },
       "ListSessionsRequest": {
         "additionalProperties": false,
@@ -420,6 +496,10 @@
           "pageSize",
           "totalCount"
         ],
+        "type": "object"
+      },
+      "PreviewIssueRequest": {
+        "additionalProperties": false,
         "type": "object"
       },
       "ProblemDetails": {
@@ -1636,6 +1716,14 @@
               }
             ]
           },
+          "githubIssue": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GitHubIssueLink"
+              }
+            ]
+          },
           "id": {
             "format": "guid",
             "type": "string"
@@ -1688,7 +1776,8 @@
           "createdAt",
           "updatedAt",
           "devContext",
-          "contextVersion"
+          "contextVersion",
+          "githubIssue"
         ],
         "type": "object"
       },
@@ -1738,6 +1827,14 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/WorkItemDevContext"
+              }
+            ]
+          },
+          "githubIssue": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GitHubIssueLink"
               }
             ]
           },
@@ -1794,7 +1891,8 @@
           "updatedAt",
           "dependsOnWorkItemIds",
           "devContext",
-          "contextVersion"
+          "contextVersion",
+          "githubIssue"
         ],
         "type": "object"
       },
@@ -1865,6 +1963,28 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "WorkItemFocusSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "creditedSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sessionCount": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sessionCount",
+          "creditedSeconds"
+        ],
+        "type": "object"
+      },
+      "WorkItemFocusSummaryRequest": {
+        "additionalProperties": false,
         "type": "object"
       }
     },
@@ -2847,6 +2967,169 @@
         ]
       }
     },
+    "/work-items/github/import": {
+      "post": {
+        "operationId": "WebApisEndpointsWorkItemModuleGitHubImportIssueEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportIssueRequest"
+              }
+            }
+          },
+          "description": "",
+          "required": true,
+          "x-name": "ImportIssueRequest",
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkItemDetail"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueLookupProblem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueLookupProblem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueLookupProblem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueLookupProblem"
+                }
+              }
+            },
+            "description": "503"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Get or create the signed-in user\u0027s task for a public GitHub issue",
+        "tags": [
+          "Work-Items"
+        ]
+      }
+    },
+    "/work-items/github/preview": {
+      "get": {
+        "operationId": "WebApisEndpointsWorkItemModuleGitHubPreviewIssueEndpoint",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "url",
+            "required": true,
+            "schema": {
+              "maxLength": 2048,
+              "nullable": false,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitHubIssuePreview"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueLookupProblem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueLookupProblem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueLookupProblem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueLookupProblem"
+                }
+              }
+            },
+            "description": "503"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Preview a public GitHub issue without creating work or starting a session",
+        "tags": [
+          "Work-Items"
+        ]
+      }
+    },
     "/work-items/{id}": {
       "delete": {
         "operationId": "WebApisEndpointsWorkItemModuleDeleteDeleteWorkItemEndpoint",
@@ -3103,6 +3386,49 @@
           }
         ],
         "summary": "Remove a dependency between work items",
+        "tags": [
+          "Work-Items"
+        ]
+      }
+    },
+    "/work-items/{id}/focus-summary": {
+      "get": {
+        "operationId": "WebApisEndpointsWorkItemModuleGitHubWorkItemFocusSummaryEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "guid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkItemFocusSummary"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Count closed sessions and sum known credited seconds for the owner\u0027s work item",
         "tags": [
           "Work-Items"
         ]

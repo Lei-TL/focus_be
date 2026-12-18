@@ -55,6 +55,7 @@ public static class OpenApiContract
     public static readonly IReadOnlyDictionary<string, string[]> RequestRequiredOverrides =
         new Dictionary<string, string[]>
         {
+            ["ImportIssueRequest"] = ["Url"],
             ["StartSessionRequest"] = ["WorkItemId"],
             ["SaveSessionNotesRequest"] = ["Version"],
             ["SessionEventInput"] = ["ClientEventId", "Type", "Source", "ClientTs"],

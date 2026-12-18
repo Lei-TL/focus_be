@@ -54,6 +54,17 @@ public static class DependencyInjection
     public static IServiceCollection AddWorkItemInfrastructure(this IServiceCollection services)
     {
         services.AddScoped<IWorkItemStore, WorkItemStore>();
+        services.AddScoped<ILinkedWorkItemStore, LinkedWorkItemStore>();
+        services.AddSingleton<IGitHubIssueReader, WorkItemModule.GitHubIssueReader>();
+        services.AddHttpClient(WorkItemModule.GitHubIssueReader.ClientName, client =>
+        {
+            client.BaseAddress = new Uri("https://api.github.com/");
+            client.Timeout = TimeSpan.FromSeconds(6);
+            client.MaxResponseContentBufferSize = 512 * 1024;
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Focus-Issue-Import/1.0");
+            client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+            client.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
+        }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
         return services;
     }
 
