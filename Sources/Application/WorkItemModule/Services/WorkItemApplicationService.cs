@@ -31,6 +31,12 @@ public sealed class WorkItemApplicationService(IWorkItemStore store, TimeProvide
             items.Select(WorkItemDetail.From).ToList(), filter.Page, filter.PageSize, total);
     }
 
+    public async Task<ResumeWorkItem> ResumeAsync(Guid ownerId, CancellationToken ct)
+    {
+        var item = await store.FindLatestResumableAsync(ownerId, ct);
+        return new ResumeWorkItem(item is null ? null : WorkItemDetail.From(item));
+    }
+
     public async Task<WorkItemDetailWithLinks?> GetAsync(Guid ownerId, Guid id, CancellationToken ct)
     {
         var (item, dependsOn) = await store.FindAsync(ownerId, id, ct);

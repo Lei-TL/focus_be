@@ -635,6 +635,23 @@
         "additionalProperties": false,
         "type": "object"
       },
+      "ResumeWorkItem": {
+        "additionalProperties": false,
+        "properties": {
+          "item": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WorkItemDetail"
+              }
+            ]
+          }
+        },
+        "required": [
+          "item"
+        ],
+        "type": "object"
+      },
       "SaveSessionNotesRequest": {
         "additionalProperties": false,
         "properties": {
@@ -3125,6 +3142,35 @@
           }
         ],
         "summary": "Preview a public GitHub issue without creating work or starting a session",
+        "tags": [
+          "Work-Items"
+        ]
+      }
+    },
+    "/work-items/resume": {
+      "get": {
+        "operationId": "WebApisEndpointsWorkItemModuleResumeResumeWorkItemEndpoint",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeWorkItem"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Find the open work item of the most recently completed focus session",
         "tags": [
           "Work-Items"
         ]

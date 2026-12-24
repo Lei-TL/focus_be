@@ -45,6 +45,15 @@ public sealed class WorkItemStore(FocusDbContext db) : IWorkItemStore
         return (items, total);
     }
 
+    public Task<WorkItem?> FindLatestResumableAsync(Guid ownerId, CancellationToken ct) =>
+        db.Sessions.AsNoTracking()
+            .Where(s => s.UserId == ownerId && s.Status == SessionStatus.Completed && s.EndedAtServer != null &&
+                s.WorkItem.UserId == ownerId && s.WorkItem.Status == WorkItemStatus.Open)
+            .OrderByDescending(s => s.EndedAtServer)
+            .ThenByDescending(s => s.Id)
+            .Select(s => s.WorkItem)
+            .FirstOrDefaultAsync(ct);
+
     private static string EscapePattern(string value) =>
         value.Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_");
 

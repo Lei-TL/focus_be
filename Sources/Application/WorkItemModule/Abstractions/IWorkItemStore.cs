@@ -7,6 +7,8 @@ public interface IWorkItemStore
     Task AddAsync(WorkItem item, CancellationToken ct);
     Task<(IReadOnlyList<WorkItem> Items, int TotalCount)> ListAsync(Guid ownerId,
         WorkItemFilter filter, CancellationToken ct);
+    Task<WorkItem?> FindLatestResumableAsync(Guid ownerId, CancellationToken ct);
+
     // Đúng 2 query hằng số (item + danh sách link id), không N+1.
     Task<(WorkItem? Item, IReadOnlyList<Guid> DependsOnIds)> FindAsync(Guid ownerId, Guid id, CancellationToken ct);
     // Kiểm tra phiên bản ngữ cảnh (nếu có) dưới khóa owner trước khi áp bất kỳ thay đổi nào.

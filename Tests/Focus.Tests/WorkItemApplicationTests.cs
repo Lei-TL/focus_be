@@ -228,6 +228,7 @@ public sealed class WorkItemApplicationTests
 
     private sealed class FakeStore : IWorkItemStore
     {
+        public Task<WorkItem?> FindLatestResumableAsync(Guid ownerId, CancellationToken ct) => Task.FromResult<WorkItem?>(null);
         public WorkItem? Saved;
         public WorkItem? Tracked;
         public Guid UpdatedId;
