@@ -2,9 +2,12 @@
 **/obj
 **/.vs
 **/appsettings.*.Local.json
-**/appsettings.Development.json
 **/secrets.json
 **/*.secrets.json
 **/.env
 **/.env.*
+**/appsettings.Development.json
+# Chỉ file dev của WebApis được vào build context (compose api chạy Development
+# và cần CORS origin); file dev của project khác vẫn bị ignore.
+!WebApis/appsettings.Development.json
 ServiceWorkers

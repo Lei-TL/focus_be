@@ -1,6 +1,7 @@
 using Application.UserModule.Contracts;
 using Application.UserModule.Services;
 using FastEndpoints;
+using Microsoft.AspNetCore.Mvc;
 namespace WebApis.Endpoints.UserModule.Register;
 
 public sealed class RegisterEndpoint(AuthApplicationService service) : Endpoint<RegisterRequest, IResult>
@@ -10,6 +11,14 @@ public sealed class RegisterEndpoint(AuthApplicationService service) : Endpoint<
         Post("/auth/register");
         AllowAnonymous();
         Options(x => x.RequireRateLimiting("auth"));
+        Summary(s => { s.Summary = "Register a new user account"; });
+        Description(b =>
+        {
+            b.Produces<UserProfile>(201);
+            b.Produces<HttpValidationProblemDetails>(400);
+            b.Produces(409);
+            b.Produces(429);
+        });
     }
 
     public override async Task<IResult> ExecuteAsync(RegisterRequest request, CancellationToken ct)

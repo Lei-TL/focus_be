@@ -3,6 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using Domain.Entities;
 using Domain.Entities.UserModule;
 using Domain.Entities.WorkItemModule;
+using Domain.Entities.SessionModule;
+using Domain.Entities.ScoringModule;
+using Domain.Entities.MonthlyTreeModule;
 using System.Text.RegularExpressions;
 
 namespace Infrastructure.Persistence;
@@ -13,6 +16,10 @@ public class FocusDbContext : DbContext
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<WorkItem> WorkItems => Set<WorkItem>();
     public DbSet<WorkItemLink> WorkItemLinks => Set<WorkItemLink>();
+    public DbSet<Session> Sessions => Set<Session>();
+    public DbSet<ActivityEvent> ActivityEvents => Set<ActivityEvent>();
+    public DbSet<ConfigEntry> ConfigEntries => Set<ConfigEntry>();
+    public DbSet<MonthlyTree> MonthlyTrees => Set<MonthlyTree>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

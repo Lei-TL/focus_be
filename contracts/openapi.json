@@ -1,0 +1,3551 @@
+{
+  "components": {
+    "schemas": {
+      "AddDependencyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "dependsOnWorkItemId": {
+            "format": "guid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ChangeStatusRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "Open",
+              "Done",
+              "Archived"
+            ],
+            "minLength": 1,
+            "nullable": false,
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
+      "CreateWorkItemRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "complexity": {
+            "enum": [
+              "S",
+              "M",
+              "L",
+              "XL"
+            ],
+            "minLength": 1,
+            "nullable": false,
+            "type": "string"
+          },
+          "deadline": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 5000,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          },
+          "devContext": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WorkItemDevContextInput"
+              }
+            ]
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "nullable": false,
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "Analysis",
+              "Design",
+              "Coding",
+              "Testing",
+              "Debugging",
+              "CodeReview",
+              "Refactor",
+              "Documentation",
+              "Learning"
+            ],
+            "minLength": 1,
+            "nullable": false,
+            "type": "string"
+          },
+          "userEstimateMinutes": {
+            "exclusiveMinimum": true,
+            "format": "int32",
+            "minimum": 0.0,
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "title",
+          "type",
+          "complexity"
+        ],
+        "type": "object"
+      },
+      "CurrentSession": {
+        "additionalProperties": false,
+        "properties": {
+          "plannedSeconds": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "serverNow": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "serverStartTime": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sessionId": {
+            "format": "guid",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "Active",
+              "Completed",
+              "Cancelled"
+            ],
+            "type": "string"
+          },
+          "workItemId": {
+            "format": "guid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "workItemId",
+          "status",
+          "serverStartTime",
+          "plannedSeconds",
+          "serverNow"
+        ],
+        "type": "object"
+      },
+      "DeleteWorkItemRequest": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "DependencyDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "dependsOnWorkItemId": {
+            "format": "guid",
+            "type": "string"
+          },
+          "workItemId": {
+            "format": "guid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workItemId",
+          "dependsOnWorkItemId"
+        ],
+        "type": "object"
+      },
+      "DetailSessionRequest": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "EndSessionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "enum": [
+              "Completed",
+              "Cancelled"
+            ],
+            "minLength": 1,
+            "nullable": false,
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
+      "EndedSessionDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "creditedSeconds": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "dailyCapApplied": {
+            "nullable": true,
+            "type": "boolean"
+          },
+          "effectiveSeconds": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "grossSeconds": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "growthDelta": {
+            "format": "double",
+            "type": "number"
+          },
+          "placement": {
+            "enum": [
+              "branch",
+              "pending",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "plannedSeconds": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "projectNameAtScoring": {
+            "nullable": true,
+            "type": "string"
+          },
+          "qualityScore": {
+            "format": "double",
+            "type": "number"
+          },
+          "scoringFlags": {
+            "items": {
+              "enum": [
+                "MissingHeartbeat",
+                "IncompleteHeartbeat",
+                "OutOfRangeEvent",
+                "AmbiguousEventOrder",
+                "SuspiciousTimestamp"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scoringLocalDate": {
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "scoringStatus": {
+            "enum": [
+              "NotScored",
+              "Scored"
+            ],
+            "type": "string"
+          },
+          "serverEndTime": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "serverStartTime": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sessionId": {
+            "format": "guid",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "Active",
+              "Completed",
+              "Cancelled"
+            ],
+            "type": "string"
+          },
+          "taskTypeAtScoring": {
+            "enum": [
+              "Analysis",
+              "Design",
+              "Coding",
+              "Testing",
+              "Debugging",
+              "CodeReview",
+              "Refactor",
+              "Documentation",
+              "Learning"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "treeStatus": {
+            "enum": [
+              "valid",
+              "invalid",
+              "cancelled",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "workItemId": {
+            "format": "guid",
+            "type": "string"
+          },
+          "workItemTitleAtScoring": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "workItemId",
+          "status",
+          "serverStartTime",
+          "serverEndTime",
+          "plannedSeconds",
+          "grossSeconds",
+          "effectiveSeconds",
+          "qualityScore",
+          "growthDelta",
+          "creditedSeconds",
+          "scoringStatus",
+          "scoringFlags",
+          "scoringLocalDate",
+          "treeStatus",
+          "placement",
+          "taskTypeAtScoring",
+          "workItemTitleAtScoring",
+          "projectNameAtScoring",
+          "dailyCapApplied"
+        ],
+        "type": "object"
+      },
+      "GetWorkItemRequest": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "GitHubIssueLink": {
+        "additionalProperties": false,
+        "properties": {
+          "issueId": {
+            "type": "string"
+          },
+          "number": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "repository": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "repository",
+          "number",
+          "url",
+          "issueId"
+        ],
+        "type": "object"
+      },
+      "GitHubIssuePreview": {
+        "additionalProperties": false,
+        "properties": {
+          "issueId": {
+            "type": "string"
+          },
+          "number": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "repository": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "repository",
+          "number",
+          "url",
+          "issueId"
+        ],
+        "type": "object"
+      },
+      "HttpValidationProblemDetails": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProblemDetails"
+          },
+          {
+            "additionalProperties": {
+              "nullable": true
+            },
+            "properties": {
+              "errors": {
+                "additionalProperties": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        ]
+      },
+      "ImportIssueRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "nullable": false,
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "IssueLookupProblem": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ListSessionsRequest": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "ListWorkItemsRequest": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "LoginRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "format": "email",
+            "maxLength": 320,
+            "minLength": 0,
+            "nullable": false,
+            "pattern": "^[^@]\u002B@[^@]\u002B$",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 0,
+            "nullable": false,
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object"
+      },
+      "PagedResultOfWorkItemDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WorkItemDetail"
+            },
+            "type": "array"
+          },
+          "page": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "pageSize": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "totalCount": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object"
+      },
+      "PreviewIssueRequest": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "ProblemDetails": {
+        "additionalProperties": {
+          "nullable": true
+        },
+        "properties": {
+          "detail": {
+            "nullable": true,
+            "type": "string"
+          },
+          "instance": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          },
+          "type": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "RecordSessionEventsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/SessionEventInput"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "nullable": false,
+            "type": "array"
+          }
+        },
+        "required": [
+          "events"
+        ],
+        "type": "object"
+      },
+      "RecordedEvents": {
+        "additionalProperties": false,
+        "properties": {
+          "duplicateCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "insertedCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "receivedCount": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "receivedCount",
+          "insertedCount",
+          "duplicateCount"
+        ],
+        "type": "object"
+      },
+      "RefreshRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "refreshToken": {
+            "maxLength": 64,
+            "minLength": 64,
+            "nullable": false,
+            "type": "string"
+          }
+        },
+        "required": [
+          "refreshToken"
+        ],
+        "type": "object"
+      },
+      "RegisterRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "defaultSessionMinutes": {
+            "format": "int32",
+            "maximum": 90.0,
+            "minimum": 15.0,
+            "type": "integer"
+          },
+          "displayName": {
+            "maxLength": 200,
+            "minLength": 0,
+            "nullable": false,
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "maxLength": 320,
+            "minLength": 0,
+            "nullable": false,
+            "pattern": "^[^@]\u002B@[^@]\u002B$",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 12,
+            "nullable": false,
+            "type": "string"
+          },
+          "timeZoneId": {
+            "maxLength": 100,
+            "minLength": 0,
+            "nullable": false,
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password",
+          "displayName",
+          "timeZoneId"
+        ],
+        "type": "object"
+      },
+      "RemoveDependencyRequest": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "ResumeWorkItem": {
+        "additionalProperties": false,
+        "properties": {
+          "item": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WorkItemDetail"
+              }
+            ]
+          }
+        },
+        "required": [
+          "item"
+        ],
+        "type": "object"
+      },
+      "SaveSessionNotesRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "contextVersion": {
+            "format": "int32",
+            "minimum": 0.0,
+            "nullable": true,
+            "type": "integer"
+          },
+          "done": {
+            "maxLength": 2000,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          },
+          "nextAction": {
+            "maxLength": 500,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          },
+          "quickNote": {
+            "maxLength": 2000,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          },
+          "version": {
+            "format": "int32",
+            "minimum": 0.0,
+            "nullable": false,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "type": "object"
+      },
+      "SessionDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "plannedSeconds": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "serverStartTime": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sessionId": {
+            "format": "guid",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "Active",
+              "Completed",
+              "Cancelled"
+            ],
+            "type": "string"
+          },
+          "workItemId": {
+            "format": "guid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "workItemId",
+          "serverStartTime",
+          "plannedSeconds",
+          "status"
+        ],
+        "type": "object"
+      },
+      "SessionEventInput": {
+        "additionalProperties": false,
+        "properties": {
+          "clientEventId": {
+            "format": "guid",
+            "nullable": false,
+            "type": "string"
+          },
+          "clientTs": {
+            "format": "date-time",
+            "nullable": false,
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "Device",
+              "VsCode"
+            ],
+            "nullable": false,
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "Heartbeat",
+              "Foreground",
+              "Background",
+              "Killed",
+              "Paused",
+              "Resumed"
+            ],
+            "nullable": false,
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientEventId",
+          "type",
+          "source",
+          "clientTs"
+        ],
+        "type": "object"
+      },
+      "SessionHistoryItem": {
+        "additionalProperties": false,
+        "properties": {
+          "creditedSeconds": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "effectiveSeconds": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "grossSeconds": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "notes": {
+            "$ref": "#/components/schemas/SessionNotes"
+          },
+          "plannedSeconds": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "projectNameAtScoring": {
+            "nullable": true,
+            "type": "string"
+          },
+          "scoringLocalDate": {
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "serverEndTime": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "serverStartTime": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sessionId": {
+            "format": "guid",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "Completed",
+              "Cancelled"
+            ],
+            "type": "string"
+          },
+          "taskTypeAtScoring": {
+            "enum": [
+              "Analysis",
+              "Design",
+              "Coding",
+              "Testing",
+              "Debugging",
+              "CodeReview",
+              "Refactor",
+              "Documentation",
+              "Learning"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "workItemId": {
+            "format": "guid",
+            "type": "string"
+          },
+          "workItemTitleAtScoring": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "workItemId",
+          "status",
+          "serverStartTime",
+          "serverEndTime",
+          "plannedSeconds",
+          "grossSeconds",
+          "effectiveSeconds",
+          "creditedSeconds",
+          "scoringLocalDate",
+          "taskTypeAtScoring",
+          "workItemTitleAtScoring",
+          "projectNameAtScoring",
+          "notes"
+        ],
+        "type": "object"
+      },
+      "SessionHistoryPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SessionHistoryItem"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "nullable": true,
+            "type": "string"
+          },
+          "unknownDateCount": {
+            "description": "Closed sessions with no stored date, matching this account, work item and status before date filtering.",
+            "format": "int32",
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "unknownDateCount"
+        ],
+        "type": "object"
+      },
+      "SessionNotes": {
+        "additionalProperties": false,
+        "properties": {
+          "contextVersion": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "done": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nextAction": {
+            "nullable": true,
+            "type": "string"
+          },
+          "quickNote": {
+            "nullable": true,
+            "type": "string"
+          },
+          "version": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "quickNote",
+          "done",
+          "nextAction",
+          "version",
+          "contextVersion"
+        ],
+        "type": "object"
+      },
+      "SessionRead": {
+        "additionalProperties": false,
+        "properties": {
+          "creditedSeconds": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "dailyCapApplied": {
+            "nullable": true,
+            "type": "boolean"
+          },
+          "effectiveSeconds": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "grossSeconds": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "growthDelta": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "notes": {
+            "$ref": "#/components/schemas/SessionNotes"
+          },
+          "placement": {
+            "enum": [
+              "branch",
+              "pending",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "plannedSeconds": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "projectNameAtScoring": {
+            "nullable": true,
+            "type": "string"
+          },
+          "qualityScore": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "scoringFlags": {
+            "items": {
+              "enum": [
+                "MissingHeartbeat",
+                "IncompleteHeartbeat",
+                "OutOfRangeEvent",
+                "AmbiguousEventOrder",
+                "SuspiciousTimestamp"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "scoringLocalDate": {
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "scoringStatus": {
+            "enum": [
+              "NotScored",
+              "Scored"
+            ],
+            "type": "string"
+          },
+          "serverEndTime": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "serverStartTime": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sessionId": {
+            "format": "guid",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "Active",
+              "Completed",
+              "Cancelled"
+            ],
+            "type": "string"
+          },
+          "taskTypeAtScoring": {
+            "enum": [
+              "Analysis",
+              "Design",
+              "Coding",
+              "Testing",
+              "Debugging",
+              "CodeReview",
+              "Refactor",
+              "Documentation",
+              "Learning"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "treeStatus": {
+            "enum": [
+              "valid",
+              "invalid",
+              "cancelled",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "workItemId": {
+            "format": "guid",
+            "type": "string"
+          },
+          "workItemTitleAtScoring": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "workItemId",
+          "status",
+          "serverStartTime",
+          "serverEndTime",
+          "plannedSeconds",
+          "grossSeconds",
+          "effectiveSeconds",
+          "qualityScore",
+          "growthDelta",
+          "creditedSeconds",
+          "scoringStatus",
+          "scoringFlags",
+          "scoringLocalDate",
+          "treeStatus",
+          "placement",
+          "taskTypeAtScoring",
+          "workItemTitleAtScoring",
+          "projectNameAtScoring",
+          "dailyCapApplied",
+          "notes"
+        ],
+        "type": "object"
+      },
+      "StartSessionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "plannedSeconds": {
+            "format": "int32",
+            "maximum": 5400.0,
+            "minimum": 900.0,
+            "nullable": true,
+            "type": "integer"
+          },
+          "workItemId": {
+            "format": "guid",
+            "nullable": false,
+            "type": "string"
+          }
+        },
+        "required": [
+          "workItemId"
+        ],
+        "type": "object"
+      },
+      "TokenPair": {
+        "additionalProperties": false,
+        "properties": {
+          "accessExpiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "accessToken": {
+            "type": "string"
+          },
+          "refreshExpiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accessToken",
+          "refreshToken",
+          "accessExpiresAt",
+          "refreshExpiresAt"
+        ],
+        "type": "object"
+      },
+      "TreeCluster": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "placement": {
+            "enum": [
+              "branch",
+              "pending",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "valid",
+              "invalid",
+              "cancelled",
+              "unknown"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "placement",
+          "count"
+        ],
+        "type": "object"
+      },
+      "TreeMonthRequest": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "TreeMonthSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "asOfDate": {
+            "type": "string"
+          },
+          "branchCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "cancelledCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "clusters": {
+            "items": {
+              "$ref": "#/components/schemas/TreeCluster"
+            },
+            "type": "array"
+          },
+          "creditOverflow": {
+            "type": "boolean"
+          },
+          "creditedByType": {
+            "items": {
+              "$ref": "#/components/schemas/TreeTypeCredit"
+            },
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TreeWorkItem"
+            },
+            "type": "array"
+          },
+          "materialized": {
+            "type": "boolean"
+          },
+          "month": {
+            "type": "string"
+          },
+          "nextCursor": {
+            "nullable": true,
+            "type": "string"
+          },
+          "partial": {
+            "type": "boolean"
+          },
+          "pendingCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "rulesVersion": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "seed": {
+            "type": "string"
+          },
+          "snapshotToken": {
+            "type": "string"
+          },
+          "streak": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "streakIncomplete": {
+            "type": "boolean"
+          },
+          "totalCredit": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "totalSessions": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "unknownMonthCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "validCount": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "asOfDate",
+          "seed",
+          "rulesVersion",
+          "revision",
+          "partial",
+          "unknownMonthCount",
+          "totalCredit",
+          "creditOverflow",
+          "streak",
+          "streakIncomplete",
+          "items",
+          "materialized",
+          "nextCursor",
+          "totalSessions",
+          "validCount",
+          "cancelledCount",
+          "pendingCount",
+          "branchCount",
+          "creditedByType",
+          "snapshotToken",
+          "clusters"
+        ],
+        "type": "object"
+      },
+      "TreeSession": {
+        "additionalProperties": false,
+        "properties": {
+          "creditedSeconds": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "dailyCapApplied": {
+            "nullable": true,
+            "type": "boolean"
+          },
+          "effectiveSeconds": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "flags": {
+            "items": {
+              "enum": [
+                "MissingHeartbeat",
+                "IncompleteHeartbeat",
+                "OutOfRangeEvent",
+                "AmbiguousEventOrder",
+                "SuspiciousTimestamp"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "grossSeconds": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "growthDelta": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "id": {
+            "format": "guid",
+            "type": "string"
+          },
+          "localDate": {
+            "type": "string"
+          },
+          "placement": {
+            "enum": [
+              "branch",
+              "pending",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "projectNameAtScoring": {
+            "nullable": true,
+            "type": "string"
+          },
+          "qualityScore": {
+            "format": "double",
+            "nullable": true,
+            "type": "number"
+          },
+          "serverStartTime": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "valid",
+              "invalid",
+              "cancelled",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "taskType": {
+            "enum": [
+              "Analysis",
+              "Design",
+              "Coding",
+              "Testing",
+              "Debugging",
+              "CodeReview",
+              "Refactor",
+              "Documentation",
+              "Learning"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "workItemTitleAtScoring": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "serverStartTime",
+          "id",
+          "localDate",
+          "status",
+          "placement",
+          "qualityScore",
+          "grossSeconds",
+          "effectiveSeconds",
+          "creditedSeconds",
+          "growthDelta",
+          "taskType",
+          "flags",
+          "workItemTitleAtScoring",
+          "projectNameAtScoring",
+          "dailyCapApplied"
+        ],
+        "type": "object"
+      },
+      "TreeTypeCredit": {
+        "additionalProperties": false,
+        "properties": {
+          "creditedSeconds": {
+            "type": "string"
+          },
+          "taskType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskType",
+          "creditedSeconds"
+        ],
+        "type": "object"
+      },
+      "TreeWorkItem": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "guid",
+            "type": "string"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/TreeSession"
+            },
+            "type": "array"
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "sessions"
+        ],
+        "type": "object"
+      },
+      "UpdateWorkItemRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "complexity": {
+            "enum": [
+              "S",
+              "M",
+              "L",
+              "XL"
+            ],
+            "minLength": 1,
+            "nullable": false,
+            "type": "string"
+          },
+          "contextVersion": {
+            "format": "int32",
+            "minimum": 0.0,
+            "nullable": true,
+            "type": "integer"
+          },
+          "deadline": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 5000,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          },
+          "devContext": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WorkItemDevContextInput"
+              }
+            ]
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "nullable": false,
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "Analysis",
+              "Design",
+              "Coding",
+              "Testing",
+              "Debugging",
+              "CodeReview",
+              "Refactor",
+              "Documentation",
+              "Learning"
+            ],
+            "minLength": 1,
+            "nullable": false,
+            "type": "string"
+          },
+          "userEstimateMinutes": {
+            "exclusiveMinimum": true,
+            "format": "int32",
+            "minimum": 0.0,
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "title",
+          "type",
+          "complexity"
+        ],
+        "type": "object"
+      },
+      "UserProfile": {
+        "additionalProperties": false,
+        "properties": {
+          "defaultSessionMinutes": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "id": {
+            "format": "guid",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "User",
+              "Admin"
+            ],
+            "type": "string"
+          },
+          "seed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "timeZoneId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "displayName",
+          "seed",
+          "defaultSessionMinutes",
+          "timeZoneId",
+          "role"
+        ],
+        "type": "object"
+      },
+      "WeeklyDay": {
+        "additionalProperties": false,
+        "properties": {
+          "creditedSeconds": {
+            "description": "Sum of known credits. Zero for an empty period, null when all candidate credits are unknown.",
+            "format": "int64",
+            "minimum": 0.0,
+            "nullable": true,
+            "type": "integer"
+          },
+          "date": {
+            "format": "date",
+            "type": "string"
+          },
+          "partial": {
+            "description": "At least one credit on this date is unknown.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "date",
+          "creditedSeconds",
+          "partial"
+        ],
+        "type": "object"
+      },
+      "WeeklyProject": {
+        "additionalProperties": false,
+        "properties": {
+          "creditedSeconds": {
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "projectName": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectName",
+          "creditedSeconds"
+        ],
+        "type": "object"
+      },
+      "WeeklyStats": {
+        "additionalProperties": false,
+        "properties": {
+          "byProject": {
+            "items": {
+              "$ref": "#/components/schemas/WeeklyProject"
+            },
+            "type": "array"
+          },
+          "byTaskType": {
+            "items": {
+              "$ref": "#/components/schemas/WeeklyTaskType"
+            },
+            "type": "array"
+          },
+          "creditedSeconds": {
+            "description": "Sum of known credits. Zero for an empty period, null when all candidate credits are unknown.",
+            "format": "int64",
+            "minimum": 0.0,
+            "nullable": true,
+            "type": "integer"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/WeeklyDay"
+            },
+            "maxItems": 7,
+            "minItems": 7,
+            "type": "array"
+          },
+          "partial": {
+            "description": "Some credits, activity types, project names or scoring dates are unknown.",
+            "type": "boolean"
+          },
+          "unknownDateCount": {
+            "description": "Completed sessions without a scoring date for this account and its work items, including zero or unknown credits. Excludes known invalid sessions. These sessions cannot be assigned to a week.",
+            "format": "int32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "weekStart": {
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "weekStart",
+          "creditedSeconds",
+          "days",
+          "byTaskType",
+          "byProject",
+          "partial",
+          "unknownDateCount"
+        ],
+        "type": "object"
+      },
+      "WeeklyStatsRequest": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "WeeklyTaskType": {
+        "additionalProperties": false,
+        "properties": {
+          "creditedSeconds": {
+            "format": "int64",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "taskType": {
+            "enum": [
+              "Analysis",
+              "Design",
+              "Coding",
+              "Testing",
+              "Debugging",
+              "CodeReview",
+              "Refactor",
+              "Documentation",
+              "Learning"
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskType",
+          "creditedSeconds"
+        ],
+        "type": "object"
+      },
+      "WorkItemDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "closedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "complexity": {
+            "enum": [
+              "S",
+              "M",
+              "L",
+              "XL"
+            ],
+            "type": "string"
+          },
+          "contextVersion": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "deadline": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "devContext": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WorkItemDevContext"
+              }
+            ]
+          },
+          "githubIssue": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GitHubIssueLink"
+              }
+            ]
+          },
+          "id": {
+            "format": "guid",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "Open",
+              "Done",
+              "Archived"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "Analysis",
+              "Design",
+              "Coding",
+              "Testing",
+              "Debugging",
+              "CodeReview",
+              "Refactor",
+              "Documentation",
+              "Learning"
+            ],
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "userEstimateMinutes": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "type",
+          "complexity",
+          "deadline",
+          "status",
+          "userEstimateMinutes",
+          "closedAt",
+          "createdAt",
+          "updatedAt",
+          "devContext",
+          "contextVersion",
+          "githubIssue"
+        ],
+        "type": "object"
+      },
+      "WorkItemDetailWithLinks": {
+        "additionalProperties": false,
+        "properties": {
+          "closedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "complexity": {
+            "enum": [
+              "S",
+              "M",
+              "L",
+              "XL"
+            ],
+            "type": "string"
+          },
+          "contextVersion": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "deadline": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "dependsOnWorkItemIds": {
+            "items": {
+              "format": "guid",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "devContext": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WorkItemDevContext"
+              }
+            ]
+          },
+          "githubIssue": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GitHubIssueLink"
+              }
+            ]
+          },
+          "id": {
+            "format": "guid",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "Open",
+              "Done",
+              "Archived"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "Analysis",
+              "Design",
+              "Coding",
+              "Testing",
+              "Debugging",
+              "CodeReview",
+              "Refactor",
+              "Documentation",
+              "Learning"
+            ],
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "userEstimateMinutes": {
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "type",
+          "complexity",
+          "deadline",
+          "status",
+          "userEstimateMinutes",
+          "closedAt",
+          "createdAt",
+          "updatedAt",
+          "dependsOnWorkItemIds",
+          "devContext",
+          "contextVersion",
+          "githubIssue"
+        ],
+        "type": "object"
+      },
+      "WorkItemDevContext": {
+        "additionalProperties": false,
+        "properties": {
+          "branchName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "filePath": {
+            "nullable": true,
+            "type": "string"
+          },
+          "issueKey": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nextAction": {
+            "nullable": true,
+            "type": "string"
+          },
+          "projectName": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectName",
+          "issueKey",
+          "branchName",
+          "filePath",
+          "nextAction"
+        ],
+        "type": "object"
+      },
+      "WorkItemDevContextInput": {
+        "additionalProperties": false,
+        "properties": {
+          "branchName": {
+            "maxLength": 255,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          },
+          "filePath": {
+            "maxLength": 512,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          },
+          "issueKey": {
+            "maxLength": 64,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          },
+          "nextAction": {
+            "maxLength": 500,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          },
+          "projectName": {
+            "maxLength": 120,
+            "minLength": 0,
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "WorkItemFocusSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "creditedSeconds": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sessionCount": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sessionCount",
+          "creditedSeconds"
+        ],
+        "type": "object"
+      },
+      "WorkItemFocusSummaryRequest": {
+        "additionalProperties": false,
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "JWTBearerAuth": {
+        "bearerFormat": "JWT",
+        "description": "Enter a JWT token to authorize the requests...",
+        "scheme": "Bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Focus API \u2014 OpenAPI contracts for FE codegen.",
+    "title": "Focus API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.0.0",
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "operationId": "WebApisEndpointsUserModuleLoginLoginEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "description": "",
+          "required": true,
+          "x-name": "LoginRequest",
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPair"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "429": {
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Log in with email and password",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "operationId": "WebApisEndpointsUserModuleMeMeEndpoint",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfile"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Get the current user profile",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "operationId": "WebApisEndpointsUserModuleRefreshRefreshEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "description": "",
+          "required": true,
+          "x-name": "RefreshRequest",
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPair"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "429": {
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Rotate the refresh token for a new token pair",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "operationId": "WebApisEndpointsUserModuleRegisterRegisterEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "description": "",
+          "required": true,
+          "x-name": "RegisterRequest",
+          "x-position": 1
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfile"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "409": {
+            "description": "Email already registered"
+          },
+          "429": {
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Register a new user account",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Healthy"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Unhealthy"
+          }
+        },
+        "summary": "Service health check"
+      }
+    },
+    "/sessions": {
+      "get": {
+        "operationId": "WebApisEndpointsSessionModuleListListSessionsEndpoint",
+        "parameters": [
+          {
+            "description": "Inclusive bound on the stored local scoring date (YYYY-MM-DD). Undated sessions are excluded when either bound is set.",
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "format": "date",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Inclusive bound on the stored local scoring date (YYYY-MM-DD). Undated sessions are excluded when either bound is set.",
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "format": "date",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "workItemId",
+            "schema": {
+              "format": "guid",
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "enum": [
+                "Completed",
+                "Cancelled"
+              ],
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Use nextCursor with the same filters and page size.",
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "maxLength": 1024,
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "default": 20,
+              "format": "int32",
+              "maximum": 100.0,
+              "minimum": 1.0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionHistoryPage"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "List closed focus sessions in descending order of end time",
+        "tags": [
+          "Sessions"
+        ]
+      }
+    },
+    "/sessions/current": {
+      "get": {
+        "operationId": "WebApisEndpointsSessionModuleCurrentCurrentSessionEndpoint",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentSession"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Get the owner\u0027s active focus session",
+        "tags": [
+          "Sessions"
+        ]
+      }
+    },
+    "/sessions/start": {
+      "post": {
+        "operationId": "WebApisEndpointsSessionModuleStartStartSessionEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartSessionRequest"
+              }
+            }
+          },
+          "description": "",
+          "required": true,
+          "x-name": "StartSessionRequest",
+          "x-position": 1
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDetail"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Work item is not open or an active session already exists"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Start a focus session",
+        "tags": [
+          "Sessions"
+        ]
+      }
+    },
+    "/sessions/{id}": {
+      "get": {
+        "operationId": "WebApisEndpointsSessionModuleDetailDetailSessionEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "guid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionRead"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Read a focus session by id",
+        "tags": [
+          "Sessions"
+        ]
+      }
+    },
+    "/sessions/{id}/end": {
+      "post": {
+        "operationId": "WebApisEndpointsSessionModuleEndEndSessionEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "guid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndSessionRequest"
+              }
+            }
+          },
+          "description": "",
+          "required": true,
+          "x-name": "EndSessionRequest",
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndedSessionDetail"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "End a focus session",
+        "tags": [
+          "Sessions"
+        ]
+      }
+    },
+    "/sessions/{id}/events": {
+      "post": {
+        "operationId": "WebApisEndpointsSessionModuleEventsRecordSessionEventsEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "guid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordSessionEventsRequest"
+              }
+            }
+          },
+          "description": "",
+          "required": true,
+          "x-name": "RecordSessionEventsRequest",
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordedEvents"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Session is already closed"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Record a batch of session events",
+        "tags": [
+          "Sessions"
+        ]
+      }
+    },
+    "/sessions/{id}/notes": {
+      "put": {
+        "operationId": "WebApisEndpointsSessionModuleNotesSaveSessionNotesEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "guid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSessionNotesRequest"
+              }
+            }
+          },
+          "description": "",
+          "required": true,
+          "x-name": "SaveSessionNotesRequest",
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionNotes"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Notes or work item context changed, or this session cannot accept a handoff"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Save a quick note or completed session handoff",
+        "tags": [
+          "Sessions"
+        ]
+      }
+    },
+    "/stats/weekly": {
+      "get": {
+        "operationId": "WebApisEndpointsSessionModuleWeeklyStatsWeeklyStatsEndpoint",
+        "parameters": [
+          {
+            "description": "Monday in YYYY-MM-DD format. Uses stored local scoring dates through Sunday inclusive.",
+            "in": "query",
+            "name": "weekStart",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "nullable": false,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyStats"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Read stored credited seconds for a Monday through Sunday week",
+        "tags": [
+          "Stats"
+        ]
+      }
+    },
+    "/tree/months/{month}": {
+      "get": {
+        "operationId": "WebApisEndpointsMonthlyTreeModuleTreeMonthEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cluster",
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "snapshotToken",
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TreeMonthSnapshot"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "429": {
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Read the authenticated user\u0027s monthly tree snapshot",
+        "tags": [
+          "Tree"
+        ]
+      }
+    },
+    "/work-items": {
+      "get": {
+        "operationId": "WebApisEndpointsWorkItemModuleListListWorkItemsEndpoint",
+        "parameters": [
+          {
+            "description": "Filter by work item status (default: all)",
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "enum": [
+                "Open",
+                "Done",
+                "Archived"
+              ],
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by task type (default: all)",
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "enum": [
+                "Analysis",
+                "Design",
+                "Coding",
+                "Testing",
+                "Debugging",
+                "CodeReview",
+                "Refactor",
+                "Documentation",
+                "Learning"
+              ],
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Literal substring of the work item title or issue key, ignoring case",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "maxLength": 200,
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exact project name, ignoring case",
+            "in": "query",
+            "name": "projectName",
+            "schema": {
+              "maxLength": 120,
+              "nullable": true,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page number (default 1, minimum 1)",
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 1,
+              "format": "int32",
+              "minimum": 1.0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Page size (default 20, minimum 1, maximum 100)",
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "default": 20,
+              "format": "int32",
+              "maximum": 100.0,
+              "minimum": 1.0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfWorkItemDetail"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "List work items with paging and filters",
+        "tags": [
+          "Work-Items"
+        ]
+      },
+      "post": {
+        "operationId": "WebApisEndpointsWorkItemModuleCreateCreateWorkItemEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWorkItemRequest"
+              }
+            }
+          },
+          "description": "",
+          "required": true,
+          "x-name": "CreateWorkItemRequest",
+          "x-position": 1
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkItemDetail"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Create a work item",
+        "tags": [
+          "Work-Items"
+        ]
+      }
+    },
+    "/work-items/github/import": {
+      "post": {
+        "operationId": "WebApisEndpointsWorkItemModuleGitHubImportIssueEndpoint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportIssueRequest"
+              }
+            }
+          },
+          "description": "",
+          "required": true,
+          "x-name": "ImportIssueRequest",
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkItemDetail"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueLookupProblem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueLookupProblem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueLookupProblem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueLookupProblem"
+                }
+              }
+            },
+            "description": "503"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Get or create the signed-in user\u0027s task for a public GitHub issue",
+        "tags": [
+          "Work-Items"
+        ]
+      }
+    },
+    "/work-items/github/preview": {
+      "get": {
+        "operationId": "WebApisEndpointsWorkItemModuleGitHubPreviewIssueEndpoint",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "url",
+            "required": true,
+            "schema": {
+              "maxLength": 2048,
+              "nullable": false,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitHubIssuePreview"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueLookupProblem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueLookupProblem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueLookupProblem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueLookupProblem"
+                }
+              }
+            },
+            "description": "503"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Preview a public GitHub issue without creating work or starting a session",
+        "tags": [
+          "Work-Items"
+        ]
+      }
+    },
+    "/work-items/resume": {
+      "get": {
+        "operationId": "WebApisEndpointsWorkItemModuleResumeResumeWorkItemEndpoint",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeWorkItem"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Find the open work item of the most recently completed focus session",
+        "tags": [
+          "Work-Items"
+        ]
+      }
+    },
+    "/work-items/{id}": {
+      "delete": {
+        "operationId": "WebApisEndpointsWorkItemModuleDeleteDeleteWorkItemEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "guid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Work item has sessions and cannot be deleted"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Delete a work item",
+        "tags": [
+          "Work-Items"
+        ]
+      },
+      "get": {
+        "operationId": "WebApisEndpointsWorkItemModuleDetailGetWorkItemEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "guid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkItemDetailWithLinks"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Get a work item with its dependencies",
+        "tags": [
+          "Work-Items"
+        ]
+      },
+      "put": {
+        "operationId": "WebApisEndpointsWorkItemModuleUpdateUpdateWorkItemEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "guid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWorkItemRequest"
+              }
+            }
+          },
+          "description": "",
+          "required": true,
+          "x-name": "UpdateWorkItemRequest",
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkItemDetail"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Development context was changed by another edit"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Replace a work item",
+        "tags": [
+          "Work-Items"
+        ]
+      }
+    },
+    "/work-items/{id}/dependencies": {
+      "post": {
+        "operationId": "WebApisEndpointsWorkItemModuleDependenciesAddDependencyEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "guid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddDependencyRequest"
+              }
+            }
+          },
+          "description": "",
+          "required": true,
+          "x-name": "AddDependencyRequest",
+          "x-position": 1
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DependencyDetail"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Dependency already exists"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Add a dependency between work items",
+        "tags": [
+          "Work-Items"
+        ]
+      }
+    },
+    "/work-items/{id}/dependencies/{dependsOnWorkItemId}": {
+      "delete": {
+        "operationId": "WebApisEndpointsWorkItemModuleDependenciesRemoveDependencyEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "guid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "dependsOnWorkItemId",
+            "required": true,
+            "schema": {
+              "format": "guid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Remove a dependency between work items",
+        "tags": [
+          "Work-Items"
+        ]
+      }
+    },
+    "/work-items/{id}/focus-summary": {
+      "get": {
+        "operationId": "WebApisEndpointsWorkItemModuleGitHubWorkItemFocusSummaryEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "guid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkItemFocusSummary"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Count closed sessions and sum known credited seconds for the owner\u0027s work item",
+        "tags": [
+          "Work-Items"
+        ]
+      }
+    },
+    "/work-items/{id}/status": {
+      "patch": {
+        "operationId": "WebApisEndpointsWorkItemModuleStatusChangeStatusEndpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "guid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeStatusRequest"
+              }
+            }
+          },
+          "description": "",
+          "required": true,
+          "x-name": "ChangeStatusRequest",
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkItemDetail"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "JWTBearerAuth": []
+          }
+        ],
+        "summary": "Change a work item status",
+        "tags": [
+          "Work-Items"
+        ]
+      }
+    }
+  },
+  "x-generator": "NSwag v14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))"
+}

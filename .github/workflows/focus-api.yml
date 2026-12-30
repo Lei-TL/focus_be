@@ -1,0 +1,75 @@
+name: Focus API
+
+on:
+  pull_request:
+    branches: [main, m4/scoring]
+  push:
+    branches: [main, m4/scoring]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: API checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@baa11fbfe1d6520db94683bd5c7a3818018e4309 # v5.1.0
+        with:
+          dotnet-version: '10.0.x'
+      - name: Check release verifier
+        run: python3 -m unittest discover -s scripts/ci -p 'test_*.py'
+      - name: Restore and build tests
+        run: |
+          if [ ! -f global.json ]; then dotnet new globaljson --sdk-version 10.0.100 --roll-forward latestFeature; fi
+          dotnet restore Tests/Focus.Tests/Focus.Tests.csproj -p:NuGetAuditMode=all -warnaserror:NU1900,NU1903,NU1904
+          dotnet build Tests/Focus.Tests/Focus.Tests.csproj -c Release --no-restore
+      - name: Run all tests with isolated PostgreSQL 17 (including schema upgrades)
+        run: |
+          docker pull postgres:17
+          dotnet test Tests/Focus.Tests/Focus.Tests.csproj -c Release --no-build --logger 'console;verbosity=minimal'
+      - name: Build deployable container
+        run: docker build --pull -t "focus-api:${GITHUB_SHA}" -f Sources/WebApis/Dockerfile Sources
+
+  staging:
+    name: Deploy and verify staging
+    needs: validate
+    if: github.repository == 'Lei-TL/focus_be' && github.event_name != 'pull_request' && github.ref == 'refs/heads/m4/scoring'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    environment: staging
+    concurrency:
+      group: focus-api-staging-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Require known staging schema
+        env:
+          VERIFIED_MIGRATIONS_TREE: ${{ vars.STAGING_MIGRATIONS_TREE }}
+        run: |
+          # Default is the migration tree actually applied on first staging setup.
+          approved="${VERIFIED_MIGRATIONS_TREE:-817510bca8a1e152aaf9d26eeb8aca206abd5026}"
+          test "$(git rev-parse HEAD:Sources/Infrastructure/Migrations)" = "$approved" || {
+            echo 'Staging schema changed. Review/apply migrations privately before setting STAGING_MIGRATIONS_TREE.'
+            exit 1
+          }
+      - name: Ignore a superseded release; never roll an older queued build forward
+        id: tip
+        run: |
+          set -euo pipefail
+          tip=$(git ls-remote --exit-code origin refs/heads/m4/scoring | cut -f1)
+          if [ "$tip" = "$GITHUB_SHA" ]; then echo 'current=true' >> "$GITHUB_OUTPUT";
+          else echo 'current=false' >> "$GITHUB_OUTPUT"; echo 'Superseded; no deploy' >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Deploy tested SHA, then verify DB health, revision and auth boundary
+        if: steps.tip.outputs.current == 'true'
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          STAGING_API_URL: ${{ vars.STAGING_API_URL }}
+        run: python3 scripts/ci/render_staging.py

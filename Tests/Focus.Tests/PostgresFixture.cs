@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
 using Infrastructure.Persistence;
+using Infrastructure.SessionModule.BackgroundServices;
 using Infrastructure.UserModule.Security;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -8,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Xunit;
 namespace Focus.Tests;
 
@@ -30,21 +32,32 @@ public sealed class PostgresFixture : IAsyncLifetime
             var port = portText.Split(':').Last();
             ConnectionString = $"Host=127.0.0.1;Port={port};Database=focus_test;Username=focus;Password={password};Timeout=2";
             var ready = false;
-            for (var attempt = 0; attempt < 40; attempt++)
+            var timeout = TimeSpan.FromSeconds(60);
+            var interval = TimeSpan.FromMilliseconds(250);
+            var elapsed = Stopwatch.StartNew();
+            using var deadline = new CancellationTokenSource(timeout);
+            while (elapsed.Elapsed < timeout)
             {
                 try
                 {
                     await using var connection = new Npgsql.NpgsqlConnection(ConnectionString);
-                    await connection.OpenAsync();
+                    await connection.OpenAsync(deadline.Token);
                     ready = true;
                     break;
                 }
-                catch (Npgsql.NpgsqlException) { await Task.Delay(250); }
+                catch (OperationCanceledException) when (deadline.IsCancellationRequested) { break; }
+                catch (Npgsql.NpgsqlException)
+                {
+                    var remaining = timeout - elapsed.Elapsed;
+                    if (remaining <= TimeSpan.Zero) break;
+                    await Task.Delay(remaining < interval ? remaining : interval);
+                }
             }
-            if (!ready) throw new InvalidOperationException("Isolated PostgreSQL did not become ready.");
+            if (!ready) throw new InvalidOperationException($"Isolated PostgreSQL did not become ready within {timeout.TotalSeconds} seconds.");
+            var options = new DbContextOptionsBuilder<FocusDbContext>().UseNpgsql(ConnectionString).Options;
+            await using (var migrationDb = new FocusDbContext(options))
+                await migrationDb.Database.MigrateAsync();
             Factory = new TestApi(ConnectionString, Key);
-            using var scope = Factory.Services.CreateScope();
-            await scope.ServiceProvider.GetRequiredService<FocusDbContext>().Database.MigrateAsync();
         }
         catch { await DisposeAsync(); throw; }
     }
@@ -81,7 +94,10 @@ public sealed class PostgresFixture : IAsyncLifetime
             builder.UseSetting("ConnectionStrings:FocusDb", connection);
             builder.UseSetting("Jwt:Key", key);
             builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?> {
-                ["ConnectionStrings:FocusDb"] = connection, ["Jwt:Key"] = key
+                ["ConnectionStrings:FocusDb"] = connection, ["Jwt:Key"] = key,
+                // Nguồn in-memory chỉ được áp khi host build, sau khi Program gọi AddProjectDependencies,
+                // nên giá trị này KHÔNG điều khiển được việc đăng ký worker; xem gỡ descriptor bên dưới.
+                ["SessionTimeout:Enabled"] = "false"
             }));
             builder.ConfigureServices(services =>
             {
@@ -90,6 +106,16 @@ public sealed class PostgresFixture : IAsyncLifetime
                 services.AddDbContext<FocusDbContext>((provider, options) => options.UseNpgsql(connection)
                     .AddInterceptors(provider.GetRequiredService<Infrastructure.Interceptors.TrackingInterceptor>()));
                 services.PostConfigure<JwtOptions>(options => { options.Key = key; options.Issuer = "Focus"; options.Audience = "Focus.App"; });
+                // AddSessionInfrastructure đọc SessionTimeout lúc đăng ký DI (Program.cs gọi
+                // AddProjectDependencies trước khi factory áp cấu hình), nên worker luôn được đăng ký.
+                // Gỡ descriptor hosted service để fixture thực sự không chạy scanner timeout.
+                foreach (var descriptor in services
+                    .Where(d => d.ServiceType == typeof(IHostedService)
+                        && d.ImplementationType == typeof(SessionTimeoutWorker))
+                    .ToList())
+                {
+                    services.Remove(descriptor);
+                }
             });
         }
     }

@@ -1,3 +1,4 @@
+using Application.WorkItemModule.Contracts;
 namespace WebApis.Endpoints.WorkItemModule.Update;
 
 public sealed class UpdateWorkItemRequest
@@ -9,4 +10,6 @@ public sealed class UpdateWorkItemRequest
     public string? Complexity { get; set; }
     public DateTimeOffset? Deadline { get; set; }
     public int? UserEstimateMinutes { get; set; }
+    public WorkItemDevContextInput? DevContext { get; set; }
+    public int? ContextVersion { get; set; }
 }

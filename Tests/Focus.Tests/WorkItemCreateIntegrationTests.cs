@@ -166,10 +166,15 @@ public sealed class WorkItemCreateIntegrationTests(PostgresFixture fixture) : IC
 
         using var scope = fixture.Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<FocusDbContext>();
+        // Nhắm riêng schema M2 (explicit target), giữ kỳ vọng M2 của module;
+        // nâng lại latest cuối test để không ảnh hưởng test khác cùng class.
+        // db.Model là model trong code (đã có 6 entity M3) nên không dùng đếm entity ở đây.
+        await db.Database.MigrateAsync("20260921040853_M2_WorkItems");
+        Assert.True(await db.Users.AnyAsync(x => x.Email == email));
+        Assert.Equal("20260921040853_M2_WorkItems", db.Database.GetAppliedMigrations().Last());
         await db.Database.MigrateAsync();
         Assert.True(await db.Users.AnyAsync(x => x.Email == email));
         Assert.False(db.Database.HasPendingModelChanges());
-        Assert.Equal(4, db.Model.GetEntityTypes().Count());
     }
 
     private async Task<HttpClient> AuthenticatedClientAsync()

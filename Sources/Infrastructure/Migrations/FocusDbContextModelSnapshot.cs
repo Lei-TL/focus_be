@@ -22,6 +22,301 @@ namespace Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Domain.Entities.MonthlyTreeModule.MonthlyTree", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateOnly>("Month")
+                        .HasColumnType("date")
+                        .HasColumnName("month");
+
+                    b.Property<long>("Revision")
+                        .HasColumnType("bigint")
+                        .HasColumnName("revision");
+
+                    b.Property<int>("RulesVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("rules_version");
+
+                    b.Property<long>("Seed")
+                        .HasColumnType("bigint")
+                        .HasColumnName("seed");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Month")
+                        .IsUnique();
+
+                    b.ToTable("monthly_trees", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.ScoringModule.ConfigEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("key");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("value");
+
+                    b.Property<string>("ValueType")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("value_type");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("config_entries", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.SessionModule.ActivityEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ClientEventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("client_event_id");
+
+                    b.Property<DateTimeOffset>("ClientTs")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("client_ts");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsSuspicious")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_suspicious");
+
+                    b.Property<DateTimeOffset>("ServerTs")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("server_ts");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("session_id");
+
+                    b.Property<int>("Source")
+                        .HasColumnType("integer")
+                        .HasColumnName("source");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SessionId", "ClientEventId")
+                        .IsUnique();
+
+                    b.HasIndex("SessionId", "ServerTs");
+
+                    b.ToTable("activity_events", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.SessionModule.Session", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int?>("CreditedSeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("credited_seconds");
+
+                    b.Property<bool?>("DailyCapApplied")
+                        .HasColumnType("boolean")
+                        .HasColumnName("daily_cap_applied");
+
+                    b.Property<string>("Done")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("done");
+
+                    b.Property<int>("EffectiveSeconds")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("effective_seconds");
+
+                    b.Property<DateTimeOffset?>("EndedAtServer")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at_server");
+
+                    b.Property<int>("GrossSeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("gross_seconds");
+
+                    b.Property<double>("GrowthDelta")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("double precision")
+                        .HasDefaultValue(0.0)
+                        .HasColumnName("growth_delta");
+
+                    b.Property<int?>("HandoffSourceContextVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("handoff_source_context_version");
+
+                    b.Property<int?>("HandoffSourceVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("handoff_source_version");
+
+                    b.Property<string>("NextAction")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("next_action");
+
+                    b.Property<int>("NotesVersion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("notes_version");
+
+                    b.Property<int>("PlannedSeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("planned_seconds");
+
+                    b.Property<double>("QualityScore")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("double precision")
+                        .HasDefaultValue(0.0)
+                        .HasColumnName("quality_score");
+
+                    b.Property<string>("QuickNote")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("quick_note");
+
+                    b.Property<int>("ScoringFlags")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("scoring_flags");
+
+                    b.Property<DateOnly?>("ScoringLocalDate")
+                        .HasColumnType("date")
+                        .HasColumnName("scoring_local_date");
+
+                    b.Property<int>("ScoringStatus")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("scoring_status");
+
+                    b.Property<DateTimeOffset>("StartedAtServer")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at_server");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<bool?>("TreeBranchAttached")
+                        .HasColumnType("boolean")
+                        .HasColumnName("tree_branch_attached");
+
+                    b.Property<bool?>("TreeIsValid")
+                        .HasColumnType("boolean")
+                        .HasColumnName("tree_is_valid");
+
+                    b.Property<string>("TreeProjectName")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("tree_project_name");
+
+                    b.Property<int?>("TreeTaskType")
+                        .HasColumnType("integer")
+                        .HasColumnName("tree_task_type");
+
+                    b.Property<string>("TreeWorkItemTitle")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("tree_work_item_title");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("WorkItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_item_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasFilter("status = 0");
+
+                    b.HasIndex("WorkItemId");
+
+                    b.HasIndex("UserId", "ScoringLocalDate");
+
+                    b.HasIndex("UserId", "StartedAtServer");
+
+                    b.ToTable("sessions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_sessions_durations", "planned_seconds > 0 AND gross_seconds >= 0");
+
+                            t.HasCheckConstraint("ck_sessions_scoring", "effective_seconds >= 0 AND quality_score >= 0 AND quality_score <= 1 AND growth_delta >= 0 AND (credited_seconds IS NULL OR credited_seconds >= 0) AND scoring_status IN (0, 1) AND scoring_flags >= 0 AND scoring_flags <= 31");
+                        });
+                });
+
             modelBuilder.Entity("Domain.Entities.UserModule.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -130,6 +425,17 @@ namespace Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<int>("ActualSeconds")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("actual_seconds");
+
+                    b.Property<string>("BranchName")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("branch_name");
+
                     b.Property<DateTimeOffset?>("ClosedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("closed_at");
@@ -137,6 +443,12 @@ namespace Infrastructure.Migrations
                     b.Property<int>("Complexity")
                         .HasColumnType("integer")
                         .HasColumnName("complexity");
+
+                    b.Property<int>("ContextVersion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("context_version");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -150,6 +462,39 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(5000)
                         .HasColumnType("character varying(5000)")
                         .HasColumnName("description");
+
+                    b.Property<string>("FilePath")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("file_path");
+
+                    b.Property<long?>("GitHubIssueId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("git_hub_issue_id");
+
+                    b.Property<int?>("GitHubIssueNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("git_hub_issue_number");
+
+                    b.Property<string>("GitHubRepository")
+                        .HasMaxLength(140)
+                        .HasColumnType("character varying(140)")
+                        .HasColumnName("git_hub_repository");
+
+                    b.Property<string>("IssueKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("issue_key");
+
+                    b.Property<string>("NextAction")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("next_action");
+
+                    b.Property<string>("ProjectName")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("project_name");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer")
@@ -179,10 +524,16 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("UserId", "GitHubIssueId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_work_items_owner_github_issue");
+
                     b.HasIndex("UserId", "Status", "Type", "Complexity");
 
                     b.ToTable("work_items", null, t =>
                         {
+                            t.HasCheckConstraint("ck_work_items_actual", "actual_seconds >= 0");
+
                             t.HasCheckConstraint("ck_work_items_estimate", "user_estimate_minutes IS NULL OR user_estimate_minutes > 0");
                         });
                 });
@@ -220,6 +571,45 @@ namespace Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("ck_work_item_links_no_self", "work_item_id <> depends_on_work_item_id");
                         });
+                });
+
+            modelBuilder.Entity("Domain.Entities.MonthlyTreeModule.MonthlyTree", b =>
+                {
+                    b.HasOne("Domain.Entities.UserModule.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Domain.Entities.SessionModule.ActivityEvent", b =>
+                {
+                    b.HasOne("Domain.Entities.SessionModule.Session", "Session")
+                        .WithMany("Events")
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Session");
+                });
+
+            modelBuilder.Entity("Domain.Entities.SessionModule.Session", b =>
+                {
+                    b.HasOne("Domain.Entities.UserModule.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.WorkItemModule.WorkItem", "WorkItem")
+                        .WithMany()
+                        .HasForeignKey("WorkItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+
+                    b.Navigation("WorkItem");
                 });
 
             modelBuilder.Entity("Domain.Entities.UserModule.RefreshToken", b =>
@@ -261,6 +651,11 @@ namespace Infrastructure.Migrations
                     b.Navigation("DependsOn");
 
                     b.Navigation("WorkItem");
+                });
+
+            modelBuilder.Entity("Domain.Entities.SessionModule.Session", b =>
+                {
+                    b.Navigation("Events");
                 });
 
             modelBuilder.Entity("Domain.Entities.WorkItemModule.WorkItem", b =>

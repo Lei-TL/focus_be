@@ -7,7 +7,17 @@ namespace WebApis.Endpoints.WorkItemModule.Dependencies;
 public sealed class RemoveDependencyEndpoint(WorkItemApplicationService service, ICurrentUser current)
     : Endpoint<RemoveDependencyRequest, IResult>
 {
-    public override void Configure() => Delete("/work-items/{id}/dependencies/{dependsOnWorkItemId}");
+    public override void Configure()
+    {
+        Delete("/work-items/{id}/dependencies/{dependsOnWorkItemId}");
+        Summary(s => { s.Summary = "Remove a dependency between work items"; });
+        Description(b =>
+        {
+            b.Produces(204);
+            b.Produces(401);
+            b.Produces(404);
+        });
+    }
 
     public override async Task<IResult> ExecuteAsync(RemoveDependencyRequest request, CancellationToken ct)
     {
